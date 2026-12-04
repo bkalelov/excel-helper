@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помощник по Excel</title>
+<meta name="description" content="Поиск команд и формул Excel на русском: пошаговые инструкции, видео-примеры и все горячие клавиши.">
+<meta property="og:title" content="Помощник по Excel">
+<meta property="og:description" content="Найдите нужную команду Excel и посмотрите, как её сделать.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 44%22%3E%3Crect width=%2244%22 height=%2244%22 rx=%228%22 fill=%22%23217346%22/%3E%3Cpath d=%22M0 15h44M0 29h44M15 0v44M29 0v44%22 stroke=%22%23fff%22 stroke-width=%222%22/%3E%3Crect x=%2215%22 y=%2215%22 width=%2214%22 height=%2214%22 fill=%22%23ffd23f%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, like a colleague who knows Excel well
+   IDEA: the page behaves like an Excel workbook: green ribbon, formula bar = search, sheet tabs = categories, status bar
+   PICTURE: the working search + cards laid on a faint cell grid
+   COLOUR and TYPE: Excel green dominant, white cells, sharp yellow selection accent; Noto Sans (Kazakh Cyrillic) + JetBrains Mono for formulas
+   LAYOUT: sticky green header with formula-bar search and tabs, responsive card grid, sticky status bar */
+:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#0f1511);--cell:light-dark(#ffffff,#18201b);--ink:light-dark(#1d2620,#e6eee8);--mute:light-dark(#5b6b61,#9db0a3);--line:light-dark(#d6e0d9,#2a352e);--g:#217346;--g2:light-dark(#185c37,#2f8f58);--gl:light-dark(#e3f1e8,#1d3326);--acc:#ffd23f;--code:light-dark(#f4f8f5,#111a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:96px 28px;background-attachment:fixed}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace}code{overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff}
+.stk{position:sticky;top:0;z-index:5;background:var(--g);padding-top:6px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.brand{display:flex;align-items:center;gap:14px;padding:14px max(4vw,16px) 4px;max-width:1300px;margin:auto}
+.brand svg{flex:none}
+.brand h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.1;font-weight:700}
+.brand p{margin:2px 0 0;font-size:14px;opacity:.85}
+.fbar{display:flex;align-items:stretch;gap:0;margin:0 auto;max-width:1300px;padding:0 max(4vw,16px)}
+.nbox{flex:none;display:flex;align-items:center;padding:0 12px;background:#fff;color:#1d2620;border:1px solid #0f4d2b;border-right:0;border-radius:8px 0 0 8px;font-size:14px;font-weight:600;min-width:78px}
+.fx{flex:none;display:flex;align-items:center;justify-content:center;width:44px;background:#f1f5f2;color:#217346;border:1px solid #0f4d2b;border-right:0;font-style:italic;font-weight:700;font-family:Georgia,serif}
+.fbar input{flex:1;height:50px;border:1px solid #0f4d2b;border-radius:0 8px 8px 0;padding:0 44px 0 14px;font-size:17px;background:#fff;color:#1d2620}
+.aib{flex:none;margin-left:8px;border:1px solid #0f4d2b;background:var(--acc);color:#1d2620;font-weight:700;border-radius:8px;padding:0 16px;min-height:50px;cursor:pointer}.aib:hover{filter:brightness(1.05)}
+.fbar input:focus{outline:3px solid var(--acc);outline-offset:0}
+.fwrap{position:relative;flex:1;display:flex}
+.clr{position:absolute;right:4px;top:3px;width:44px;height:44px;border:0;background:none;color:#5b6b61;font-size:22px;cursor:pointer;display:none;border-radius:6px}
+.clr.on{display:block}
+.hint{margin:0 0 16px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint #pop{display:contents}
+.hint button{background:var(--cell);border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:14px;cursor:pointer;color:var(--g2);min-height:34px;font-weight:500}
+.hint button:hover{border-color:var(--g)}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:1300px;margin:10px auto 0;padding:0 max(4vw,16px);scrollbar-width:none;scroll-behavior:smooth}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:#1a5f3a;color:#dff0e6;padding:10px 14px 9px;border-radius:8px 8px 0 0;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;white-space:nowrap}
+.tabs button span{opacity:.7;font-weight:500;margin-left:4px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--g2);box-shadow:inset 0 3px 0 var(--acc)}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="8" fill="#fff"/><g stroke="#217346" stroke-width="2"><path d="M1 15h42M1 29h42M15 1v42M29 1v42"/></g><rect x="15" y="15" width="14" height="14" fill="#ffd23f" stroke="#185c37" stroke-width="2.5"/></svg>
+    <div><h1>Помощник по Excel</h1><p>Найдите нужную команду и сразу увидите, как её сделать</p></div>
+  </div>
+</header>
+<div class="stk">
+  <div class="fbar" role="search">
+    <div class="nbox" aria-hidden="true">Поиск</div>
+    <div class="fx" aria-hidden="true">fx</div>
+    <div class="fwrap">
+      <input id="q" type="search" autocomplete="off" placeholder="Опишите задачу своими словами, например: продажи одного сотрудника из общей таблицы" aria-label="Поиск команд">
+      <button class="clr" id="clr" aria-label="Очистить">×</button>
+    </div>
+    <button class="aib" id="aib" hidden><span class="al">Спросить </span>ИИ</button>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы"></nav>
+</div>
+
+
+<style>
+main{max-width:1300px;margin:auto;padding:20px max(4vw,16px) 90px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bar h2{margin:0;font-size:20px;line-height:1.2}
+.loc{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--cell)}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+.card{background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:16px 18px 14px;transition:box-shadow .15s,border-color .15s}
+.card:hover{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.card h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--gl);color:var(--g2);font-weight:600;white-space:nowrap}
+.chip.k{background:none;border:1px solid var(--line);color:var(--mute)}
+.card p{margin:0 0 8px;color:var(--mute);font-size:15px}
+.card ol{margin:0 0 10px;padding-left:1.3em;font-size:15px}
+.card li{margin:2px 0}
+.fm{display:flex;align-items:center;gap:8px;background:var(--code);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:6px;padding:6px 6px 6px 10px;margin-top:6px}
+.fm code{flex:1;font-size:14px}
+.cp{flex:none;border:1px solid var(--line);background:var(--cell);border-radius:6px;padding:0 10px;min-height:36px;font-size:13px;cursor:pointer;font-weight:600}
+.cp:hover{border-color:var(--g);color:var(--g2)}
+.kb{margin-top:8px;font-size:14px;color:var(--mute)}
+kbd{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;background:var(--code);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;color:var(--ink);white-space:nowrap}
+mark{background:var(--acc);color:#1d2620;border-radius:2px}
+.card.best{border:2px solid var(--g);box-shadow:0 6px 18px rgba(33,115,70,.18)}.bl{display:inline-block;background:var(--g);color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;margin-bottom:8px}
+.ai{background:var(--cell);border:2px solid var(--acc);border-radius:10px;padding:16px 18px;margin-bottom:16px}.ai h3{margin:0 0 6px;font-size:17px}.ai p{margin:0 0 8px}.ai ol{margin:0 0 10px;padding-left:1.3em}.ai .rel{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ai .rel button{border:1px solid var(--line);background:var(--gl);color:var(--g2);border-radius:14px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:34px;font-weight:600}.ai .wait{color:var(--mute)}
+.chip.v{background:var(--acc);color:#1d2620}
+.dm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:44px;border:0;border-radius:8px;background:var(--g);color:#fff;font-weight:700;font-size:15px;cursor:pointer}.dm:hover{background:var(--g2)}
+.hk,.hkn{grid-column:1/-1}.hkn{background:var(--gl);border-radius:10px;padding:12px 16px;font-size:15px}
+.hkt{margin:8px 0 6px;font-size:18px}.hg{background:var(--cell);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.hg h4{margin:0;padding:10px 16px;background:var(--g);color:#fff;font-size:15px}
+.hr{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:6px 18px;padding:10px 16px;border-top:1px solid var(--line)}.hr:first-of-type{border-top:0}
+.hkk{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.hkk span{font-size:13px;color:var(--mute)}.hkk kbd{font-size:13px}
+.hkw b{font-size:15px}.hkw p{margin:2px 0 0;color:var(--mute);font-size:14px}
+@media(max-width:600px){.hr{grid-template-columns:1fr}}
+.empty{background:var(--cell);border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:18px 0 0}
+</style>
+<main>
+  <div class="hint" id="hint"><span>Можно писать задачей:</span><span id="pop"></span></div>
+  <div class="bar">
+    <h2 id="ttl">Все команды</h2>
+    <div class="loc"><span>Язык Excel:</span><div class="seg" role="group" aria-label="Язык формул"><button id="lru" aria-pressed="true">Русский</button><button id="len" aria-pressed="false">English</button></div></div>
+  </div>
+  <div id="aio" aria-live="polite"></div>
+  <div class="grid" id="list" aria-live="polite"></div>
+  <p class="note">В русском Excel функции пишутся по-русски, а аргументы разделяются точкой с запятой «;». Переключатель «Русский / English» автоматически переводит формулы. Пункты меню указаны в виде «Русский / English».</p>
+</main>
+
+<style>
+.status{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--g2);color:#fff;font-size:13px}
+.status div{max-width:1300px;margin:auto;padding:6px max(4vw,16px);display:flex;gap:18px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(20px);background:#1d2620;color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:700px){
+ .brand{padding:12px 16px 8px}.brand h1{font-size:22px}.brand p{display:none}.brand svg{width:34px;height:34px}
+ .stk{padding:8px 0 0}.fbar{padding:0 12px}.nbox{display:none}.fx{border-radius:8px 0 0 8px;width:38px}
+ .fbar input{height:46px;font-size:16px;padding-right:40px}.aib{min-height:46px;padding:0 14px;margin-left:6px}.aib .al{display:none}
+ .tabs{gap:6px;margin:8px 0 0;padding:0 12px 10px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .tabs button{border-radius:18px;padding:6px 14px;min-height:36px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;box-shadow:none}
+ .tabs button[aria-selected=true]{background:#fff;color:var(--g);box-shadow:none}
+ .tabs button span{opacity:.75}
+ .status{display:none}main{padding:16px 12px 40px}.toast{bottom:20px}
+ .hint{font-size:13px}.hint button{font-size:13px;min-height:32px;padding:3px 10px}
+ .bar h2{font-size:18px}
+}
+</style>
+<footer class="status"><div><span>Готово</span><span id="st"></span><span>Нажмите <kbd style="color:#1d2620">/</kbd> для поиска</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<style>
+.pl{position:fixed;inset:0;z-index:20;background:rgba(10,20,14,.62);display:flex;align-items:center;justify-content:center;padding:12px}
+.pl[hidden]{display:none}
+.pw{background:var(--cell);color:var(--ink);border-radius:12px;width:min(900px,100%);max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px 10px 18px;border-bottom:1px solid var(--line)}
+.ph h3{flex:1;margin:0;font-size:17px;line-height:1.3}
+.ph button{width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;border-radius:8px;color:var(--ink)}
+.xw{margin:14px 18px 0;border:1px solid #c8d2cb;border-radius:8px;overflow:hidden;background:#fff;color:#222;font-size:14px}
+.xr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:38px;padding:6px 10px;background:#217346;color:#fff;font-size:13px}
+.xr b{background:rgba(255,255,255,.16);padding:3px 10px;border-radius:4px;font-weight:600;opacity:.45;transition:opacity .25s,background .25s}
+.xr b.on{opacity:1;background:#ffd23f;color:#1d2620}
+.xr i{opacity:.7;font-style:normal}
+.xr .lbl{opacity:.75}
+.xf{display:flex;align-items:stretch;border-bottom:1px solid #d4d4d4;background:#fff;height:34px}
+.xn{flex:none;width:70px;display:flex;align-items:center;padding:0 8px;border-right:1px solid #d4d4d4;font-size:13px}
+.xfx{flex:none;width:36px;display:flex;align-items:center;justify-content:center;border-right:1px solid #d4d4d4;color:#888;font-style:italic;font-family:Georgia,serif}
+.xt{flex:1;display:flex;align-items:center;padding:0 10px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;white-space:nowrap;overflow:hidden}
+.xg{position:relative;overflow:auto;max-height:340px}
+.xg table{border-collapse:collapse;font-family:Calibri,"Noto Sans",sans-serif}
+.xg th{background:#f3f3f3;color:#666;font-weight:400;font-size:12px;border:1px solid #dcdcdc;height:24px;padding:0 6px}
+.xg thead th{min-width:96px}.xg thead th:first-child,.xg tbody th{min-width:34px;width:34px}
+.xg td{border:1px solid #e3e3e3;height:26px;padding:0 6px;white-space:nowrap;min-width:96px;transition:background .3s}
+.xg td.n{text-align:right}.xg tr.h td{font-weight:700}
+.xg td.fl{animation:fl .7s}@keyframes fl{from{background:#c9f0d6}to{background:transparent}}
+.xg td.mk{background:#ffc7ce;color:#9c0006}.xg td.sp{background:#e8f1fb}
+.xg td.fa{position:relative;padding-right:24px}.xg td.fa::after{content:"▾";position:absolute;right:3px;top:3px;width:18px;height:18px;border:1px solid #bbb;background:#fff;font-size:11px;line-height:16px;text-align:center;color:#444}
+.xg tr.hd{display:none}
+.xg table{table-layout:fixed}.xg td{overflow:hidden;white-space:pre}
+.xg td.tl{text-align:left!important;position:relative}.xg td.tl::before{content:"";position:absolute;left:0;top:0;border:5px solid transparent;border-top-color:#2e8b57;border-left-color:#2e8b57}
+.xg td.rd{background:#ffc7ce;color:#9c0006}.xg td.yl{background:#ffeb9c;color:#7a5c00}.xg td.or{background:#fcd5b4;color:#7a3e00}.xg td.bd{border:1px solid #333!important}.xg td.ln{color:#0563c1;text-decoration:underline}.xg td.nt{position:relative}.xg td.nt::after{content:"";position:absolute;right:0;top:0;border:4px solid transparent;border-top-color:#c00;border-right-color:#c00}
+.xnote{position:absolute;z-index:3;background:#ffffe1;border:1px solid #888;padding:6px 10px;font-size:12px;box-shadow:2px 2px 6px rgba(0,0,0,.25);max-width:200px;white-space:normal}
+.xg td.gr{background:#c6efce;color:#006100}.xg td.tg{background:#217346;color:#fff;font-weight:700}.xg td.tb{background:#e2efda}.xg td.b{font-weight:700}.xg td.c{text-align:center}
+.xg table.fz thead th{position:sticky;top:0;z-index:2}.xg table.fz tr.h>*{position:sticky;top:25px;z-index:2;background:#fff;box-shadow:0 2px 0 #9fc5ad}.xg table.fz tr.h>th{background:#f3f3f3}
+.xdl{position:absolute;z-index:4;background:#fff;border:1px solid #8a8a8a;box-shadow:0 10px 30px rgba(0,0,0,.28);width:300px;max-width:calc(100% - 20px);font-size:13px;animation:kp .25s}
+.xdl .tt{background:#f0f0f0;border-bottom:1px solid #ccc;padding:7px 10px;font-weight:600}.xdl .op{padding:6px 12px 6px 30px;position:relative}.xdl .op::before{content:"";position:absolute;left:11px;top:10px;width:10px;height:10px;border:1px solid #888;border-radius:50%}.xdl .op.np::before{display:none}.xdl .op.on{background:#e3f1e8;font-weight:600}.xdl .op.on::before{background:#217346;border-color:#217346}.xdl .bt{display:flex;justify-content:flex-end;gap:6px;padding:8px 10px}.xdl .bt span{border:1px solid #999;padding:2px 14px;background:#f7f7f7}
+.xc{position:absolute;z-index:3;background:#fff;border:1px solid #bbb;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:8px 12px 6px;display:flex;flex-direction:column;animation:kp .3s}
+.xc .tt{text-align:center;font-weight:600;font-size:13px;margin-bottom:4px}.xc .bars{flex:1;display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid #999;padding:0 6px}.xc .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.xc[hidden]{display:none}.xc .bar i{display:block;position:relative;width:100%;background:#4472c4;height:0;transition:height .8s}.xc .bar s{position:absolute;left:0;right:0;top:-16px;text-align:center;text-decoration:none;font-size:11px;color:#444}.xc .bars{padding-top:18px}.xc .lb{display:flex;gap:10px;padding:3px 6px 0;font-size:11px;color:#444}.xc .lb span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.xtb{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #d4d4d4;padding:0 8px;font-size:12px;overflow-x:auto}.xtb span{padding:5px 14px;color:#555;flex:none}.xtb span.on{background:#fff;color:#217346;font-weight:700;border-bottom:2px solid #217346}.xtb[hidden]{display:none}
+.xs{position:absolute;border:2px solid #217346;pointer-events:none;transition:all .3s;background:rgba(33,115,70,.07);display:none}
+.xs::after{content:"";position:absolute;right:-4px;bottom:-4px;width:6px;height:6px;background:#217346;border:1px solid #fff}
+.xh{position:absolute;border:2px dashed #2f6fdd;background:rgba(47,111,221,.08);pointer-events:none;display:none}
+.xd{position:absolute;background:#fff;border:1px solid #999;box-shadow:0 4px 12px rgba(0,0,0,.2);min-width:120px;z-index:2;font-size:13px}
+.xd div{padding:5px 10px}.xd div.on{background:#217346;color:#fff}
+.xk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1d2620;color:#fff;padding:12px 20px;border-radius:10px;font:600 20px/1.2 "JetBrains Mono",Consolas,monospace;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:3;animation:kp .3s}
+@keyframes kp{from{transform:translate(-50%,-50%) scale(.8);opacity:0}}
+.pc{margin:12px 18px 0;min-height:52px;padding:10px 14px;border-radius:8px;background:var(--gl);color:var(--ink);font-size:16px;line-height:1.4;display:flex;align-items:center}
+.pb{display:flex;align-items:center;gap:10px;padding:12px 18px 16px;flex-wrap:wrap}
+.pb button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--cell);font-weight:600;cursor:pointer;color:var(--ink)}
+.pb button.pr{background:var(--g);color:#fff;border-color:var(--g);min-width:150px}
+.pg{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.pg i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+#pst{font-size:13px;color:var(--mute);white-space:nowrap}
+@media(max-width:600px){.xw,.pc{margin-inline:10px}.pb{padding-inline:10px}.pc{font-size:15px}}
+</style>
+<div class="pl" id="pl" hidden role="dialog" aria-modal="true" aria-labelledby="plt">
+ <div class="pw">
+  <div class="ph"><h3 id="plt"></h3><button id="plx" aria-label="Закрыть">×</button></div>
+  <div class="xw">
+   <div class="xr" id="xr"><span class="lbl">Главная · Вставка · Формулы · Данные · Вид</span></div>
+   <div class="xf"><span class="xn" id="xn">A1</span><span class="xfx">fx</span><span class="xt" id="xt"></span></div>
+   <div class="xg" id="xg"><table id="xtab"></table><div class="xh" id="xh"></div><div class="xs" id="xs"></div><div class="xd" id="xd" hidden></div><div class="xk" id="xk" hidden></div><div class="xdl" id="xdl" hidden></div><div class="xc" id="xc" hidden></div><div class="xnote" id="xnote" hidden></div></div><div class="xtb" id="xtb" hidden></div>
+  </div>
+  <div class="pc" id="pcap" aria-live="polite"></div>
+  <div class="pb"><button class="pr" id="pp">❚❚ Пауза</button><button id="prs">↺ Сначала</button><div class="pg"><i id="pgi"></i></div><span id="pst"></span></div>
+ </div>
+</div>
+
+
+<script>
+{
+const CATS=[["all","Все"],["solve","Готовые решения"],["calc","Расчёты"],["logic","Условия"],["look","Поиск (ВПР)"],["text","Текст"],["date","Дата и время"],["data","Данные"],["fmt","Оформление"],["sheet","Листы и файлы"],["chart","Диаграммы"],["keys","Горячие клавиши"],["hk","Все сочетания клавиш"]];
+const D=[
+// solve
+{c:"solve",g:"only person other sum",t:"Таблица продаж одного сотрудника из общей таблицы",k:"отчет по сотруднику выбрать продажи менеджера из общей таблицы на отдельный лист фильтр по фио бір қызметкер",d:"Из общей таблицы продаж автоматически выбираются только строки нужного сотрудника, и сразу считается его итог. Пример: лист «Продажи», в столбце B — ФИО, в D — сумма.",s:["Создайте новый лист. В ячейку B1 впишите ФИО сотрудника (удобно сделать выпадающий список).","В ячейку A4 вставьте формулу ниже — все продажи этого сотрудника появятся сами и будут обновляться.","Итог продаж: =СУММЕСЛИ(Продажи!B:B;B1;Продажи!D:D).","Если в вашем Excel нет функции ФИЛЬТР (до 2021): поставьте фильтр на общую таблицу (Ctrl + Shift + L), выберите сотрудника, выделите строки, нажмите Alt + ; и скопируйте на новый лист."],f:"=FILTER(Продажи!A2:E1000,Продажи!B2:B1000=B1,\"Нет продаж\")"},
+{c:"solve",g:"group person sum",t:"Итоги продаж по каждому сотруднику",k:"сумма продаж по менеджерам по каждому сотруднику итог по фио свод әр қызметкер",d:"Сколько продал каждый сотрудник — одной таблицей.",s:["Самый быстрый способ — сводная таблица: «Вставка» → «Сводная таблица», ФИО в «Строки», сумму в «Значения».","Формулами: в A2 нового листа =УНИК(Продажи!B2:B1000) — список сотрудников без повторов.","В B2: формула ниже, протяните вниз."],f:"=SUMIF(Продажи!B:B,A2,Продажи!D:D)"},
+{c:"solve",g:"person sum date only",t:"Продажи сотрудника за определённый месяц",k:"продажи за месяц за период между датами сотрудник период мерзім",d:"Сумма продаж одного сотрудника только за выбранный период. Пример: в A — дата, B — ФИО, D — сумма.",s:["В B1 — ФИО сотрудника.","Формула ниже считает продажи за ноябрь 2026: от 1 ноября включительно до 1 декабря.","Поменяйте даты в ДАТА(год;месяц;день) на нужные."],f:"=SUMIFS(Продажи!D:D,Продажи!B:B,B1,Продажи!A:A,\">=\"&DATE(2026,11,1),Продажи!A:A,\"<\"&DATE(2026,12,1))"},
+{c:"solve",g:"compare other",t:"Сравнить два списка: кто есть, кого нет",k:"сравнить два списка есть ли в другом списке найти отсутствующих совпадения екі тізім салыстыру",d:"Проверяет, есть ли каждое значение из первого списка во втором.",s:["Рядом с первым списком напишите формулу ниже (второй список — на Лист2 в столбце A).","Протяните вниз: «Есть» — значение найдено, «Нет» — отсутствует.","Чтобы увидеть наглядно, отфильтруйте столбец по «Нет»."],f:"=IF(COUNTIF(Лист2!A:A,A2)>0,\"Есть\",\"Нет\")"},
+{c:"solve",g:"sort person sum",t:"Лучшие продавцы: топ-5",k:"топ 5 лучшие продавцы самые большие продажи рейтинг наибольший үздік",d:"Найти самые большие значения и тех, кому они принадлежат.",s:["Сделайте итоги по каждому сотруднику (см. «Итоги продаж по каждому сотруднику»).","1-е место по сумме: формула ниже, для 2-го места замените 1 на 2 и т. д.","Или просто отсортируйте итоги по убыванию: «Данные» → «Сортировка»."],f:"=LARGE(B2:B50,1)"},
+{c:"solve",g:"only other",t:"Скопировать только отфильтрованные строки",k:"копировать видимые ячейки только отфильтрованные выделить видимые alt+; көрінетін",d:"При обычном копировании Excel иногда захватывает и скрытые строки. Так копируются только видимые.",s:["Отфильтруйте таблицу.","Выделите нужные строки и нажмите Alt + ; — выделятся только видимые ячейки.","Ctrl + C и вставьте на новый лист."],sh:"Alt + ;"},
+// calc
+{c:"calc",t:"Сложить числа (Автосумма)",k:"сумма сложить sum autosum қосынды қосу итог",d:"Общая сумма чисел в столбце или строке.",s:["Выберите ячейку, где будет результат.","Напишите =СУММ( и выделите мышью нужный диапазон.","Нажмите Enter. Быстрый способ: встаньте под диапазоном и нажмите Alt + =."],f:"=SUM(B2:B10)",sh:"Alt + ="},
+{c:"calc",t:"Сумма по условию",k:"суммесли sumif сумма по условию шартпен қосу",d:"Складывает только строки, подходящие под условие, например продажи только по «Алматы».",s:["1-й аргумент: столбец, где проверяется условие.","2-й аргумент: условие (текст в кавычках, можно сравнение вроде \">100\").","3-й аргумент: столбец, который нужно сложить."],f:"=SUMIF(A2:A20,\"Алматы\",C2:C20)"},
+{c:"calc",t:"Сумма по нескольким условиям",k:"суммеслимн sumifs несколько условий бірнеше шарт",d:"Сумма значений, подходящих сразу под два и более условия.",s:["Сначала укажите столбец, который складываете.","Затем пишите пары «диапазон, условие» одну за другой."],f:"=SUMIFS(D2:D50,A2:A50,\"Алматы\",B2:B50,\">=100\")"},
+{c:"calc",t:"Посчитать количество ячеек",k:"счёт счетз count counta количество санау непустые",d:"СЧЁТЗ считает непустые ячейки, СЧЁТ — только ячейки с числами.",s:["Количество заполненных записей — СЧЁТЗ.","Только числа — СЧЁТ.","Количество пустых ячеек — СЧИТАТЬПУСТОТЫ."],f:"=COUNTA(A2:A100)"},
+{c:"calc",t:"Количество по условию",k:"счётесли countif количество по условию шартпен санау",d:"Сколько ячеек подходит под условие, например сколько ответили «Да».",s:["1-й аргумент: проверяемый диапазон.","2-й аргумент: условие, например \"Да\", \">50\" или \"*яблоко*\" (содержит слово «яблоко»)."],f:"=COUNTIF(B2:B50,\"Да\")"},
+{c:"calc",t:"Количество по нескольким условиям",k:"счётеслимн countifs несколько условий",d:"Считает строки, где все условия выполняются одновременно.",s:["Пишите пары «диапазон, условие» подряд.","Все диапазоны должны быть одного размера."],f:"=COUNTIFS(A2:A50,\"Алматы\",C2:C50,\">5000\")"},
+{c:"calc",t:"Среднее значение",k:"срзнач average среднее орташа срзначесли averageif",d:"Среднее арифметическое чисел. С условием — СРЗНАЧЕСЛИ.",s:["Напишите =СРЗНАЧ( и выделите диапазон.","Пустые ячейки не учитываются, а нули — учитываются."],f:"=AVERAGE(C2:C20)"},
+{c:"calc",t:"Наибольшее и наименьшее значение",k:"макс мин max min наибольшее наименьшее максимум минимум",d:"Находит максимум и минимум в диапазоне.",s:["Наибольшее: =МАКС(диапазон).","Наименьшее: =МИН(диапазон)."],f:"=MAX(C2:C20)"},
+{c:"calc",t:"Округлить число",k:"округл round roundup rounddown округлить дөңгелектеу знаки после запятой",d:"Округляет до нужного числа знаков. Формат ячейки меняет только вид, а ОКРУГЛ меняет само значение.",s:["2-й аргумент: сколько знаков после запятой (0 — до целого).","Всегда вверх — ОКРУГЛВВЕРХ, всегда вниз — ОКРУГЛВНИЗ."],f:"=ROUND(B2,2)"},
+{c:"calc",t:"Посчитать процент",k:"процент percent пайыз рост прирост доля",d:"Доля в процентах или процент роста.",s:["Доля: =B2/C2, затем включите процентный формат (Ctrl + Shift + %).","Рост: =(C2-B2)/B2.","Прибавить процент к числу: =B2*(1+15%)."],f:"=(C2-B2)/B2",sh:"Ctrl + Shift + %"},
+{c:"calc",t:"Абсолютная ссылка ($)",k:"абсолютная ссылка доллар $ закрепить ячейку absolute reference f4 бекіту",d:"Чтобы ссылка на ячейку не «уезжала» при копировании формулы.",s:["Поставьте курсор на ссылку внутри формулы.","Нажмите F4: A1 → $A$1 → A$1 → $A1 по кругу.","$F$1 — закреплены и столбец, и строка."],f:"=B2*$F$1",sh:"F4"},
+{c:"calc",t:"Определить место в рейтинге",k:"ранг rank.eq место рейтинг орын",d:"Показывает, какое место число занимает в списке.",s:["3-й аргумент: 0 — от большего к меньшему, 1 — наоборот.","Закрепите диапазон знаком $, иначе он сдвинется при копировании."],f:"=RANK.EQ(C2,$C$2:$C$20,0)"},
+{c:"calc",t:"Цена × количество: общая сумма",k:"суммпроизв sumproduct произведение умножить көбейту",d:"Перемножает два столбца построчно и складывает результаты.",s:["Укажите столбец цен и столбец количества.","Дополнительный столбец не нужен."],f:"=SUMPRODUCT(B2:B10,C2:C10)"},
+// logic
+{c:"logic",t:"Условие ЕСЛИ (IF)",k:"если if условие шарт егер",d:"Если условие выполняется — выводит одно значение, если нет — другое.",s:["1-й аргумент: условие (C2>=50).","2-й аргумент: что вывести, если условие верно.","3-й аргумент: что вывести, если неверно."],f:"=IF(C2>=50,\"Сдал\",\"Не сдал\")"},
+{c:"logic",t:"Несколько условий (ЕСЛИМН)",k:"еслимн ifs вложенные если оценка несколько условий",d:"Вместо нескольких ЕСЛИ внутри друг друга. Есть в Excel 2019 и новее.",s:["Пишите пары «условие, результат» сверху вниз.","Последнее ИСТИНА означает «во всех остальных случаях»."],f:"=IFS(C2>=90,\"5\",C2>=75,\"4\",C2>=50,\"3\",TRUE,\"2\")"},
+{c:"logic",t:"Условия И / ИЛИ",k:"и или and or логика және немесе",d:"И — когда верны все условия, ИЛИ — когда верно хотя бы одно.",s:["Запишите условия внутри И(...) или ИЛИ(...).","Используйте это внутри ЕСЛИ."],f:"=IF(AND(B2>=18,C2=\"Да\"),\"Допуск\",\"Нет\")"},
+{c:"logic",t:"Скрыть ошибку (ЕСЛИОШИБКА)",k:"еслиошибка iferror н/д #н/д #дел/0 ошибка қате",d:"Если формула выдаёт ошибку, показывает вместо неё ваше значение.",s:["Оберните основную формулу в ЕСЛИОШИБКА(.","2-й аргумент: что показать при ошибке (0, \"\" или текст)."],f:"=IFERROR(B2/C2,0)"},
+{c:"logic",t:"Что означают ошибки",k:"ошибки #н/д #знач #дел/0 #ссылка #имя ##### n/a value div/0 ref name қате",d:"Частые ошибки и как их исправить.",s:["#Н/Д (#N/A) — искомое значение не найдено.","#ДЕЛ/0! (#DIV/0!) — деление на ноль.","#ЗНАЧ! (#VALUE!) — вместо числа стоит текст.","#ССЫЛКА! (#REF!) — ячейка, на которую ссылались, удалена. ##### — узкий столбец, расширьте его."]},
+// lookup
+{c:"look",t:"ВПР: подтянуть данные из другой таблицы",k:"впр vlookup подтянуть данные из другой таблицы поиск табу іздеу",d:"Находит значение по ключу в другой таблице. Ключ должен быть в первом столбце таблицы.",s:["1: что ищем (A2).","2: в какой таблице (Прайс!A:C).","3: номер столбца, из которого брать результат (3).","4: ЛОЖЬ — точное совпадение. Не забывайте!"],f:"=VLOOKUP(A2,Прайс!A:C,3,FALSE)"},
+{c:"look",t:"ПРОСМОТРX (XLOOKUP)",k:"просмотрx xlookup впр замена новый поиск",d:"Новая и более удобная замена ВПР: ищет в любом направлении. Есть в Excel 2021 и Microsoft 365.",s:["1: что ищем.","2: в каком столбце ищем.","3: из какого столбца берём результат.","4: что показать, если не найдено."],f:"=XLOOKUP(A2,Список!A:A,Список!C:C,\"Нет\")"},
+{c:"look",t:"ИНДЕКС + ПОИСКПОЗ",k:"индекс поискпоз index match впр влево поиск",d:"Работает, даже если столбец-ключ справа. Подходит для старых версий Excel.",s:["ПОИСКПОЗ находит номер строки с искомым значением (0 — точно).","ИНДЕКС по этому номеру берёт значение из нужного столбца."],f:"=INDEX(C2:C100,MATCH(F2,A2:A100,0))"},
+// text
+{c:"text",t:"Объединить текст из ячеек",k:"сцеп объединить concat textjoin & склеить біріктіру фио",d:"Собрать текст из нескольких ячеек в одну.",s:["Самый простой способ: =A2&\" \"&B2.","Объединить список через разделитель — ОБЪЕДИНИТЬ.","ИСТИНА — пропускать пустые ячейки."],f:"=TEXTJOIN(\", \",TRUE,A2:A10)"},
+{c:"text",t:"Взять часть текста",k:"левсимв правсимв пстр left right mid символы таңба",d:"Взять символы из начала, конца или середины текста.",s:["Слева: =ЛЕВСИМВ(A2;3).","Справа: =ПРАВСИМВ(A2;4).","Из середины: =ПСТР(A2;5;2) — 2 символа, начиная с 5-го."],f:"=LEFT(A2,3)"},
+{c:"text",t:"Убрать лишние пробелы",k:"сжпробелы trim пробелы бос орын очистить",d:"Удаляет пробелы в начале, в конце и двойные пробелы. Часто помогает, когда ВПР «не находит».",s:["В новом столбце напишите =СЖПРОБЕЛЫ(A2) и протяните вниз.","Скопируйте результат и вставьте как «Только значения»."],f:"=TRIM(A2)"},
+{c:"text",t:"Заглавные / строчные буквы",k:"прописн строчн пропнач upper lower proper регистр бас әріп",d:"Переводит текст в заглавные, строчные или каждое слово с большой буквы.",s:["Все заглавные — ПРОПИСН.","Все строчные — СТРОЧН.","Каждое слово с большой буквы — ПРОПНАЧ."],f:"=PROPER(A2)"},
+{c:"text",t:"Заменить внутри текста",k:"подставить substitute заменить ауыстыру",d:"Заменяет определённый символ или слово в тексте на другое.",s:["2: что заменить.","3: на что заменить (\"\" — удалить).","Ручная замена по всему листу: Ctrl + H."],f:"=SUBSTITUTE(A2,\"-\",\"\")"},
+{c:"text",t:"Узнать количество символов",k:"длстр len длина символов ұзындық",d:"Показывает количество символов в ячейке (вместе с пробелами).",s:["Напишите =ДЛСТР(A2).","Проверка ИИН: =ДЛСТР(A2)=12."],f:"=LEN(A2)"},
+{c:"text",t:"Разделить текст по столбцам",k:"текст по столбцам text to columns разделить бөлу",d:"Разбивает текст вида «Имя Фамилия» из одной ячейки на несколько столбцов.",s:["Выделите столбец.","«Данные / Data» → «Текст по столбцам / Text to Columns».","Выберите «С разделителями», отметьте разделитель (пробел, запятая) → «Готово»."]},
+{c:"text",t:"Мгновенное заполнение (Flash Fill)",k:"мгновенное заполнение flash fill ctrl+e автотолтыру",d:"Заполняет столбец по образцу: напишите один-два примера, и Excel продолжит сам.",s:["В соседнем столбце вручную напишите первый результат.","Встаньте в следующую ячейку и нажмите Ctrl + E."],sh:"Ctrl + E"},
+{c:"text",t:"Записать число или дату как текст",k:"текст text формат даты мәтін пішім",d:"Превращает число или дату в текст нужного формата.",s:["2-й аргумент: код формата в кавычках.","В русском Excel код даты: \"ДД.ММ.ГГГГ\"."],f:"=TEXT(A2,\"dd.mm.yyyy\")",fru:"=ТЕКСТ(A2;\"ДД.ММ.ГГГГ\")"},
+{c:"text",t:"Числа сохранены как текст",k:"число как текст зеленый треугольник значен value преобразовать в число",d:"Если в углу ячейки зелёный треугольник — число сохранено как текст и не суммируется.",s:["Выделите ячейки и нажмите на жёлтый значок.","Выберите «Преобразовать в число / Convert to Number».","Или формулой: =ЗНАЧЕН(A2)."],f:"=VALUE(A2)"},
+// date
+{c:"date",t:"Сегодняшняя дата и время",k:"сегодня тдата today now дата бүгін уақыт",d:"СЕГОДНЯ обновляется автоматически. Если нужна неизменная дата — используйте сочетания клавиш.",s:["Обновляемая: =СЕГОДНЯ() или =ТДАТА().","Неизменная сегодняшняя дата: Ctrl + ;","Неизменное текущее время: Ctrl + Shift + ;"],f:"=TODAY()",sh:"Ctrl + ;"},
+{c:"date",t:"Посчитать возраст или стаж",k:"разндат datedif возраст стаж жас өтіл",d:"Количество полных лет, месяцев или дней между двумя датами.",s:["\"y\" — годы, \"m\" — месяцы, \"d\" — дни.","Функции нет в списке подсказок, но если написать вручную — работает."],f:"=DATEDIF(B2,TODAY(),\"y\")"},
+{c:"date",t:"Посчитать рабочие дни",k:"чистрабдни networkdays рабочие дни жұмыс күндері",d:"Количество рабочих дней между двумя датами без выходных.",s:["1: дата начала, 2: дата окончания.","3 (необязательно): диапазон со списком праздников."],f:"=NETWORKDAYS(A2,B2)"},
+{c:"date",t:"Прибавить к дате дни или месяцы",k:"датамес edate прибавить месяц срок мерзім",d:"Даты в Excel — обычные числа, их можно складывать.",s:["Прибавить 30 дней: =A2+30.","Прибавить 3 месяца: =ДАТАМЕС(A2;3).","Если получилось число — поставьте формат «Дата» через Ctrl + 1."],f:"=EDATE(A2,3)"},
+{c:"date",t:"Последний день месяца",k:"конмесяца eomonth конец месяца ай соңы",d:"Находит последний день месяца для указанной даты.",s:["0 — этот месяц, 1 — следующий, -1 — прошлый."],f:"=EOMONTH(A2,0)"},
+{c:"date",t:"Вытащить из даты год, месяц, день",k:"год месяц день year month day weekday деньнед день недели",d:"Получить отдельные части даты числом.",s:["Год: =ГОД(A2), месяц: =МЕСЯЦ(A2), день: =ДЕНЬ(A2).","Номер дня недели (понедельник = 1): =ДЕНЬНЕД(A2;2)."],f:"=YEAR(A2)"},
+// data
+{c:"data",t:"Сортировка",k:"сортировка sort по алфавиту по возрастанию сұрыптау",d:"Упорядочить таблицу по одному или нескольким столбцам.",s:["Встаньте в любую ячейку внутри таблицы.","«Данные / Data» → «Сортировка / Sort».","Выберите столбец и порядок. Через «Добавить уровень» можно добавить ещё столбец."]},
+{c:"data",t:"Поставить фильтр",k:"фильтр filter автофильтр сүзгі",d:"Добавляет кнопки-списки в заголовки, чтобы показывать только нужные строки.",s:["Встаньте внутрь таблицы.","Нажмите Ctrl + Shift + L или «Данные / Data» → «Фильтр / Filter».","Нажмите стрелку в заголовке и выберите значения."],sh:"Ctrl + Shift + L"},
+{c:"data",t:"Удалить дубликаты",k:"удалить дубликаты remove duplicates повторы қайталану",d:"Находит одинаковые строки и оставляет только одну.",s:["Выделите таблицу.","«Данные / Data» → «Удалить дубликаты / Remove Duplicates».","Отметьте, по каким столбцам сравнивать, и нажмите OK."]},
+{c:"data",t:"Сводная таблица",k:"сводная таблица pivot table жиынтық кесте отчёт",d:"За пару секунд группирует большую таблицу и считает суммы и количество.",s:["Встаньте внутрь таблицы.","«Вставка / Insert» → «Сводная таблица / PivotTable» → OK.","Перетащите поля в области «Строки», «Столбцы» и «Значения».","Если данные изменились: правая кнопка мыши → «Обновить»."]},
+{c:"data",t:"Выпадающий список",k:"выпадающий список проверка данных data validation dropdown тізім",d:"Позволяет выбирать значение в ячейке только из списка.",s:["Выделите ячейки.","«Данные / Data» → «Проверка данных / Data Validation».","«Тип данных: Список / List», в поле «Источник» укажите диапазон или напишите Да;Нет."]},
+{c:"data",t:"Список уникальных значений",k:"уник unique уникальные значения бірегей без повторов",d:"Автоматически выводит список значений без повторов. Excel 2021 / 365.",s:["Напишите формулу в пустой ячейке.","Результат сам «разольётся» в ячейки ниже."],f:"=UNIQUE(A2:A100)"},
+{c:"data",t:"Функция ФИЛЬТР",k:"фильтр функция filter формула отбор",d:"Формулой выводит в другое место строки, подходящие под условие. Excel 2021 / 365.",s:["1: какую таблицу возвращать.","2: условие.","3: что показать, если ничего не найдено."],f:"=FILTER(A2:C100,C2:C100>5000,\"Нет\")"},
+{c:"data",t:"Умная таблица (Форматировать как таблицу)",k:"умная таблица таблица format as table ctrl+t кесте",d:"Таблица сама расширяется, формулы протягиваются автоматически, появляются фильтры и полосатая заливка.",s:["Встаньте внутрь таблицы.","Нажмите Ctrl + T, проверьте галочку «Таблица с заголовками» → OK."],sh:"Ctrl + T"},
+{c:"data",t:"Построить диаграмму",k:"диаграмма график chart graph гистограмма",d:"Наглядно показать данные.",s:["Выделите данные вместе с заголовками.","«Вставка / Insert» → «Рекомендуемые диаграммы / Recommended Charts».","Быстро: Alt + F1 (на этом листе) или F11 (на новом листе)."],sh:"Alt + F1"},
+{c:"data",t:"Вставить только значения",k:"специальная вставка значения paste values вставить значения мәндер",d:"Скопировать только результаты, без формул.",s:["Скопируйте ячейки (Ctrl + C).","Нажмите Ctrl + Alt + V и выберите «Значения / Values».","Или правая кнопка мыши → значок «123»."],sh:"Ctrl + Alt + V"},
+{c:"data",t:"Поменять строки и столбцы местами",k:"транспонировать transpose повернуть таблицу орнын ауыстыру",d:"Повернуть вертикальную таблицу в горизонтальную или наоборот.",s:["Скопируйте таблицу (Ctrl + C).","Встаньте в новое место и нажмите Ctrl + Alt + V.","Отметьте «Транспонировать / Transpose» → OK."],sh:"Ctrl + Alt + V"},
+{c:"data",t:"Удалить пустые строки",k:"удалить пустые строки выделить пустые ячейки blank бос жол",d:"Найти сразу все пустые строки в таблице.",s:["Выделите столбец, нажмите F5 → «Выделить / Special».","«Пустые ячейки / Blanks» → OK.","Нажмите Ctrl + − и выберите «Строку»."],sh:"F5"},
+// fmt
+{c:"fmt",t:"Закрепить строку заголовка",k:"закрепить области freeze panes шапка бекіту закрепить строку",d:"Заголовок остаётся на виду при прокрутке вниз.",s:["«Вид / View» → «Закрепить области / Freeze Panes».","Выберите «Закрепить верхнюю строку».","Строку и столбец вместе: встаньте в левую верхнюю ячейку незакрепляемой области → «Закрепить области»."]},
+{c:"fmt",t:"Условное форматирование",k:"условное форматирование conditional formatting покрасить цвет бояу",d:"Автоматически окрашивает ячейки, подходящие под условие.",s:["Выделите ячейки.","«Главная / Home» → «Условное форматирование / Conditional Formatting».","Выберите правило: «Больше…», «Гистограммы», «Цветовые шкалы»."]},
+{c:"fmt",t:"Подсветить повторяющиеся значения",k:"повторяющиеся значения дубликаты выделить цветом duplicate қайталану",d:"Показать повторы цветом, не удаляя их.",s:["Выделите столбец.","«Условное форматирование» → «Правила выделения ячеек» → «Повторяющиеся значения».","Выберите цвет и нажмите OK."]},
+{c:"fmt",t:"Объединить ячейки",k:"объединить ячейки merge center біріктіру",d:"Сделать из нескольких ячеек одну большую.",s:["Выделите ячейки.","«Главная / Home» → «Объединить и поместить в центре».","Совет: чтобы не ломалась сортировка, лучше Ctrl + 1 → «Выравнивание» → «по центру выделения»."]},
+{c:"fmt",t:"Новая строка внутри ячейки",k:"перенос строки wrap text alt+enter абзац жаңа жол",d:"Написать несколько строк в одной ячейке.",s:["Перейти на новую строку при вводе: Alt + Enter.","Чтобы длинный текст переносился сам: «Главная» → «Перенести текст / Wrap Text»."],sh:"Alt + Enter"},
+{c:"fmt",t:"Копировать формат",k:"формат по образцу format painter кисть пішім көшіру",d:"Перенести цвет, шрифт и границы одной ячейки на другие.",s:["Выберите ячейку-образец.","Нажмите кисть «Формат по образцу» на вкладке «Главная».","Выделите нужные ячейки. Чтобы применить несколько раз — нажмите кисть дважды."]},
+{c:"fmt",t:"Автоподбор ширины столбца",k:"ширина столбца автоподбор autofit ені высота",d:"Подгоняет ширину столбца под самый длинный текст.",s:["Наведите мышь на границу между буквами столбцов.","Дважды щёлкните.","Для всех столбцов: Ctrl + A, затем двойной щелчок по любой границе."]},
+{c:"fmt",t:"Формат ячеек (число, деньги, дата)",k:"формат ячеек format cells ctrl+1 денежный дата пішім",d:"Изменить вид числа: знаки после запятой, ₸, проценты, дата.",s:["Выделите ячейки и нажмите Ctrl + 1.","На вкладке «Число / Number» выберите нужный формат.","Разделитель тысяч: «Числовой» → «Разделитель групп разрядов»."],sh:"Ctrl + 1"},
+{c:"fmt",t:"Подготовить к печати",k:"печать print область печати на одну страницу басып шығару",d:"Уместить таблицу на один лист и повторять заголовок на каждой странице.",s:["Ctrl + P → «Параметры» → «Вписать лист на одну страницу».","Заголовок на каждой странице: «Разметка страницы» → «Печатать заголовки» → «Сквозные строки».","Печатать только часть: выделите диапазон → «Область печати» → «Задать»."],sh:"Ctrl + P"},
+{c:"fmt",t:"Защитить лист паролем",k:"защитить лист protect sheet пароль қорғау",d:"Защищает формулы от случайного удаления.",s:["Выделите ячейки, которые можно менять, Ctrl + 1 → «Защита» → снимите галочку «Защищаемая ячейка».","«Рецензирование / Review» → «Защитить лист / Protect Sheet».","Введите пароль и нажмите OK."]},
+// keys
+{c:"keys",t:"Быстрое перемещение по таблице",k:"ctrl стрелка перемещение навигация конец таблицы жылжу",d:"Мгновенно попасть в край большой таблицы без мыши.",s:["Ctrl + стрелка — к краю блока данных.","Ctrl + Shift + стрелка — выделить до края.","Ctrl + Home — в ячейку A1, Ctrl + End — в последнюю ячейку."],sh:"Ctrl + ↓"},
+{c:"keys",t:"Самые нужные сочетания клавиш",k:"горячие клавиши shortcuts ctrl+z ctrl+d f2 пернелер",d:"Комбинации, которые ускоряют ежедневную работу.",s:["F2 — редактировать ячейку.","Ctrl + D — заполнить вниз из верхней ячейки, Ctrl + R — вправо.","Ctrl + Z / Ctrl + Y — отменить / повторить.","Ctrl + Enter — ввести одно и то же во все выделенные ячейки."],sh:"F2"},
+{c:"keys",t:"Добавить и удалить строки, столбцы",k:"вставить строку удалить строку столбец insert delete row жол қосу",d:"Быстро вставлять и удалять строки.",s:["Выделить весь столбец: Ctrl + Пробел, строку: Shift + Пробел.","Вставить: Ctrl + Shift + «+».","Удалить: Ctrl + «−»."],sh:"Ctrl + −"},
+{c:"keys",t:"Найти и заменить",k:"найти заменить find replace ctrl+f ctrl+h табу",d:"Поиск и замена текста на листе или во всей книге.",s:["Найти: Ctrl + F, заменить: Ctrl + H.","«Параметры» → «Искать: в книге» — по всем листам."],sh:"Ctrl + H"},
+{c:"keys",t:"Переключение между листами",k:"листы переключение ctrl+pageup sheets парақ",d:"Перейти на следующий или предыдущий лист без мыши.",s:["Следующий лист: Ctrl + PageDown.","Предыдущий лист: Ctrl + PageUp.","Добавить новый лист: Shift + F11."],sh:"Ctrl + PageDown"},
+{c:"keys",t:"Показать все формулы",k:"показать формулы show formulas ctrl+` зависимости формулалар",d:"Показывает в ячейках формулы вместо результатов. Удобно для проверки.",s:["Нажмите Ctrl + ` (клавиша Ё).","Нажмите ещё раз — вернётся обычный вид.","Посмотреть, на какие ячейки ссылается формула: «Формулы» → «Влияющие ячейки»."],sh:"Ctrl + `"}
+];
+const RU={SUM:"СУММ",SUMIF:"СУММЕСЛИ",SUMIFS:"СУММЕСЛИМН",COUNT:"СЧЁТ",COUNTA:"СЧЁТЗ",COUNTBLANK:"СЧИТАТЬПУСТОТЫ",COUNTIF:"СЧЁТЕСЛИ",COUNTIFS:"СЧЁТЕСЛИМН",AVERAGE:"СРЗНАЧ",AVERAGEIF:"СРЗНАЧЕСЛИ",MAX:"МАКС",MIN:"МИН",ROUND:"ОКРУГЛ",ROUNDUP:"ОКРУГЛВВЕРХ",ROUNDDOWN:"ОКРУГЛВНИЗ","RANK.EQ":"РАНГ.РВ",SUMPRODUCT:"СУММПРОИЗВ",IF:"ЕСЛИ",IFS:"ЕСЛИМН",AND:"И",OR:"ИЛИ",IFERROR:"ЕСЛИОШИБКА",VLOOKUP:"ВПР",XLOOKUP:"ПРОСМОТРX",INDEX:"ИНДЕКС",MATCH:"ПОИСКПОЗ",TEXTJOIN:"ОБЪЕДИНИТЬ",CONCAT:"СЦЕП",LEFT:"ЛЕВСИМВ",RIGHT:"ПРАВСИМВ",MID:"ПСТР",TRIM:"СЖПРОБЕЛЫ",UPPER:"ПРОПИСН",LOWER:"СТРОЧН",PROPER:"ПРОПНАЧ",SUBSTITUTE:"ПОДСТАВИТЬ",LEN:"ДЛСТР",MOD:"ОСТАТ",RANDBETWEEN:"СЛУЧМЕЖДУ",ROW:"СТРОКА",SQRT:"КОРЕНЬ",POWER:"СТЕПЕНЬ",ISBLANK:"ЕПУСТО",SWITCH:"ПЕРЕКЛЮЧ",ISNUMBER:"ЕЧИСЛО",SEARCH:"ПОИСК",FIND:"НАЙТИ",HLOOKUP:"ГПР",TEXTAFTER:"ТЕКСТПОСЛЕ",TEXTBEFORE:"ТЕКСТДО",EXACT:"СОВПАД",TEXTSPLIT:"ТЕКСТРАЗД",DAYS:"ДНИ",WORKDAY:"РАБДЕНЬ",WEEKNUM:"НОМНЕДЕЛИ",ISOWEEKNUM:"НОМНЕДЕЛИ.ISO",SUBTOTAL:"ПРОМЕЖУТОЧНЫЕ.ИТОГИ",SORTBY:"СОРТПО",REPLACE:"ЗАМЕНИТЬ",HYPERLINK:"ГИПЕРССЫЛКА",DATE:"ДАТА",LARGE:"НАИБОЛЬШИЙ",TEXT:"ТЕКСТ",VALUE:"ЗНАЧЕН",TODAY:"СЕГОДНЯ",NOW:"ТДАТА",DATEDIF:"РАЗНДАТ",NETWORKDAYS:"ЧИСТРАБДНИ",EDATE:"ДАТАМЕС",EOMONTH:"КОНМЕСЯЦА",YEAR:"ГОД",MONTH:"МЕСЯЦ",DAY:"ДЕНЬ",WEEKDAY:"ДЕНЬНЕД",UNIQUE:"УНИК",FILTER:"ФИЛЬТР",SORT:"СОРТ"};
+const conv=s=>s.replace(/[A-Z][A-Z0-9.]*(?=\()/g,m=>RU[m]||m).replace(/\b(TRUE|FALSE)\b/g,m=>m=="TRUE"?"ИСТИНА":"ЛОЖЬ").replace(/,/g,";");
+const toRu=f=>{let o="",b="",q=false;for(const ch of f){if(ch=='"'){if(!q){o+=conv(b);b=""}q=!q;o+=ch}else if(q)o+=ch;else b+=ch}return o+conv(b)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const norm=s=>s.toLowerCase().replace(/ё/g,"е");
+const NEW=[
+// ===== calc
+{c:"calc",g:"sum",t:"Нарастающий итог",k:"нарастающий итог накопительно кумулятивно running total с начала года жинақталған",d:"Сумма с начала периода на каждую строку: сколько накоплено к каждому месяцу.",s:["В первой строке напишите =СУММ($B$2:B2) — начало закреплено $, конец — нет.","Протяните формулу вниз: диапазон будет расти на одну строку."],f:"=SUM($B$2:B2)",demo:{c:["Месяц","Продажи","С начала года"],r:[["Январь","100 000"],["Февраль","120 000"],["Март","90 000"],["Апрель","150 000"]],st:[
+ {cap:"Нужно видеть, сколько накоплено к каждому месяцу"},
+ {go:"C2",t:"=SUM($B$2:B2)",hl:"B2:B2",cap:"Начало диапазона закреплено $, конец свободный"},
+ {enter:1,v:"100 000"},
+ {fill:"C3:C5",v:["220 000","310 000","460 000"],hl:"B2:B5",cap:"При протягивании диапазон растёт: B2:B3, B2:B4…",w:1700}]}},
+{c:"calc",g:"percent sum",t:"Доля от общего итога",k:"доля от итога удельный вес процент от общего структура үлес",d:"Какой процент от общей суммы приходится на каждую строку.",s:["Посчитайте итог внизу таблицы.","Разделите каждое значение на итог, закрепив итог знаком $: =B2/$B$7.","Включите процентный формат: Ctrl + Shift + 5 (%)."],f:"=B2/$B$7",sh:"Ctrl + Shift + %",demo:{c:["Менеджер","Продажи","Доля"],r:[["Асель","225 000"],["Ерлан","150 000"],["Данияр","95 000"],["Жанна","180 000"],["Тимур","60 000"],["Итого","710 000"]],k:{"A7:B7":"b"},st:[
+ {go:"C2",t:"=B2/$B$7",hl:"B7",cap:"Делим на итог. $B$7 — чтобы итог не «уехал» при протягивании"},
+ {enter:1,v:"0,32"},
+ {fill:"C3:C6",v:["0,21","0,13","0,25","0,08"]},
+ {sel:"C2:C6",key:"Ctrl + Shift + %",set:{C2:"32%",C3:"21%",C4:"13%",C5:"25%",C6:"8%"},cap:"Процентный формат — и видна доля каждого",w:1700}]}},
+{c:"calc",g:"sum percent",t:"НДС: начислить и выделить (16%)",k:"ндс начислить выделить сумма без ндс с ндс 16% налог ққс",d:"С 2026 года базовая ставка НДС в Казахстане — 16%. Начислить: умножить на 16%. Выделить из суммы с НДС: умножить на 16/116.",s:["Ставку держите в отдельной ячейке (F1), чтобы легко менять.","НДС сверху: =B2*$F$1, сумма с НДС: =B2*(1+$F$1).","Выделить НДС из суммы с НДС: =C2*$F$1/(1+$F$1)."],f:"=B2*$F$1",demo:{c:["Товар","Без НДС","НДС","С НДС","Ставка:","16%"],r:[["Ноутбук","100 000"],["Монитор","45 000"],["Принтер","80 000"]],st:[
+ {go:"C2",t:"=B2*$F$1",hl:"F1",cap:"НДС = сумма × ставка (ставка закреплена $)"},
+ {enter:1,v:"16 000"},
+ {fill:"C3:C4",v:["7 200","12 800"]},
+ {go:"D2",t:"=B2+C2",cap:"Сумма с НДС"},
+ {enter:1,v:"116 000"},
+ {fill:"D3:D4",v:["52 200","92 800"],cap:"Чтобы выделить НДС из суммы с НДС: =D2*16/116",w:1800}]}},
+{c:"calc",g:"sum only",t:"Сумма только видимых строк (после фильтра)",k:"промежуточные.итоги subtotal сумма видимых ячеек после фильтра отфильтрованных агрегат көрінетін",d:"Обычная СУММ складывает и скрытые строки. ПРОМЕЖУТОЧНЫЕ.ИТОГИ с кодом 109 — только видимые.",s:["Напишите =ПРОМЕЖУТОЧНЫЕ.ИТОГИ(109;C2:C100).","109 — сумма без скрытых строк, 101 — среднее, 103 — количество.","Теперь при смене фильтра итог будет меняться."],f:"=SUBTOTAL(109,C2:C6)",demo:{c:["Менеджер","Город","Сумма"],r:[["Асель","Алматы","120 000"],["Ерлан","Астана","80 000"],["Дана","Алматы","95 000"],["Тимур","Шымкент","60 000"],["Жанна","Алматы","45 000"],["","Итого:"]],st:[
+ {arrows:1,hide:[3,5],cap:"Таблица отфильтрована по Алматы"},
+ {go:"C7",t:"=SUM(C2:C6)"},
+ {enter:1,v:"400 000"},
+ {mark:["C7"],cap:"СУММ сложила и скрытые строки — неверно"},
+ {unmark:1,t:"=SUBTOTAL(109,C2:C6)",cap:"109 — «сумма только видимых»"},
+ {enter:1,v:"260 000",cap:"Теперь итог только по видимым строкам",w:1700}]}},
+{c:"calc",g:"",t:"Чётное или нечётное (ОСТАТ)",k:"остат mod остаток от деления чётное нечётное каждая вторая строка қалдық",d:"ОСТАТ даёт остаток от деления. Полезно, чтобы найти чётные числа, каждую N-ю строку и т. п.",s:["=ОСТАТ(A2;2) даёт 0 для чётных и 1 для нечётных.","Внутри ЕСЛИ можно подписать результат словами."],f:"=IF(MOD(A2,2)=0,\"Чётное\",\"Нечётное\")",demo:{c:["Номер","Тип"],r:[["10"],["7"],["22"],["15"]],st:[
+ {go:"B2",t:"=IF(MOD(A2,2)=0,\"Чётное\",\"Нечётное\")",cap:"Остаток от деления на 2: 0 — чётное"},
+ {enter:1,v:"Чётное"},
+ {fill:"B3:B5",v:["Нечётное","Чётное","Нечётное"],w:1500}]}},
+{c:"calc",g:"",t:"Случайное число",k:"случмежду randbetween случайное число жеребьёвка розыгрыш кездейсоқ",d:"Случайное целое число в диапазоне — для розыгрышей, тестовых данных, жеребьёвки.",s:["=СЛУЧМЕЖДУ(1;100) — число от 1 до 100.","F9 — пересчитать и получить новые числа.","Чтобы число не менялось, вставьте его как значение (Ctrl + Alt + V → Значения)."],f:"=RANDBETWEEN(1,100)",sh:"F9",demo:{c:["Участник","Билет"],r:[["Асель"],["Ерлан"],["Дана"],["Тимур"]],st:[
+ {go:"B2",t:"=RANDBETWEEN(1,100)",cap:"Случайное число от 1 до 100"},
+ {enter:1,v:"47"},
+ {fill:"B3:B5",v:["12","88","35"]},
+ {key:"F9",set:{B2:"73",B3:"5",B4:"61",B5:"29"},cap:"F9 — числа обновились",w:1600}]}},
+{c:"calc",g:"",t:"Число без минуса (модуль, ABS)",k:"abs модуль без минуса отклонение абсолютное значение",d:"ABS убирает знак минус: удобно для отклонений, когда важна величина, а не направление.",s:["Отклонение: =C2-B2 (может быть с минусом).","Модуль: =ABS(C2-B2)."],f:"=ABS(C2-B2)",demo:{c:["Менеджер","План","Факт","Отклонение"],r:[["Асель","100 000","112 000"],["Ерлан","90 000","72 000"],["Дана","120 000","120 000"]],st:[
+ {go:"D2",t:"=ABS(C2-B2)",cap:"Разница без знака"},
+ {enter:1,v:"12 000"},
+ {fill:"D3:D4",v:["18 000","0"],cap:"У Ерлана было бы −18 000, ABS показывает 18 000",w:1600}]}},
+{c:"calc",g:"",t:"Нумерация строк (1, 2, 3…)",k:"нумерация пронумеровать номер по порядку автозаполнение 1 2 3 строка row нөмірлеу",d:"Быстро проставить номера по порядку.",s:["Впишите 1 и 2 в первые две ячейки.","Выделите их и потяните за маленький квадратик вниз.","Или формулой, которая не сбивается при удалении строк: =СТРОКА()-1."],f:"=ROW()-1",demo:{c:["№","Сотрудник"],r:[["","Асель"],["","Ерлан"],["","Дана"],["","Тимур"],["","Жанна"]],st:[
+ {go:"A2",t:"1",v:"1"},
+ {go:"A3",t:"2",v:"2",cap:"Пишем 1 и 2 — Excel поймёт шаг"},
+ {sel:"A2:A3",cap:"Выделяем обе и тянем за квадратик в правом нижнем углу"},
+ {fill:"A4:A6",v:["3","4","5"],cap:"Номера проставлены",w:1500}]}},
+{c:"calc",g:"",t:"Округлить до сотен или тысяч",k:"округлить до тысяч до сотен окргул минус -3 округлвверх цена мыңға дейін",d:"Отрицательное число знаков в ОКРУГЛ округляет слева от запятой: −2 — до сотен, −3 — до тысяч.",s:["До тысяч: =ОКРУГЛ(A2;-3).","Всегда вверх до сотен (для цен): =ОКРУГЛВВЕРХ(A2;-2)."],f:"=ROUND(A2,-3)",demo:{c:["Сумма","До тысяч","Вверх до сотен"],r:[["1 234 567"],["48 420"],["9 910"]],st:[
+ {go:"B2",t:"=ROUND(A2,-3)",cap:"−3 — до тысяч"},
+ {enter:1,v:"1 235 000"},
+ {fill:"B3:B4",v:["48 000","10 000"]},
+ {go:"C2",t:"=ROUNDUP(A2,-2)",cap:"ОКРУГЛВВЕРХ до сотен — удобно для цен"},
+ {enter:1,v:"1 234 600"},
+ {fill:"C3:C4",v:["48 500","10 000"],w:1500}]}},
+{c:"calc",g:"",t:"Степень и квадратный корень",k:"степень корень квадрат ^ sqrt power дәреже түбір",d:"Знак ^ возводит в степень, КОРЕНЬ извлекает квадратный корень.",s:["Квадрат: =A2^2, куб: =A2^3.","Корень: =КОРЕНЬ(A2)."],f:"=SQRT(A2)",demo:{c:["Число","Квадрат","Корень"],r:[["4"],["9"],["25"]],st:[
+ {go:"B2",t:"=A2^2"},{enter:1,v:"16"},{fill:"B3:B4",v:["81","625"]},
+ {go:"C2",t:"=SQRT(A2)"},{enter:1,v:"2"},{fill:"C3:C4",v:["3","5"],w:1500}]}},
+// ===== logic
+{c:"logic",g:"cond",t:"Проверить, заполнена ли ячейка",k:"пустая ячейка не заполнено епусто isblank проверить заполнение бос",d:"Пометить строки, где забыли что-то заполнить.",s:["=ЕСЛИ(B2=\"\";\"Не заполнено\";\"OK\") — пусто ли?","Или функция ЕПУСТО(B2), которая возвращает ИСТИНА/ЛОЖЬ."],f:"=IF(B2=\"\",\"Не заполнено\",\"OK\")",demo:{c:["Сотрудник","Телефон","Проверка"],r:[["Асель","8 701 111 2233"],["Ерлан",""],["Дана","8 777 222 3344"]],st:[
+ {go:"C2",t:"=IF(B2=\"\",\"Не заполнено\",\"OK\")",cap:"\"\" — пустая строка"},
+ {enter:1,v:"OK"},
+ {fill:"C3:C4",v:["Не заполнено","OK"]},
+ {mark:["C3"],w:1500}]}},
+{c:"logic",g:"cond",t:"ПЕРЕКЛЮЧ: замена кода на название",k:"переключ switch код в название номер месяца в название вместо нескольких если",d:"Сопоставляет значение со списком вариантов — проще, чем много ЕСЛИ.",s:["=ПЕРЕКЛЮЧ(что проверяем; вариант1; результат1; вариант2; результат2; …; иначе).","Есть в Excel 2019 и новее."],f:"=SWITCH(B2,1,\"Наличные\",2,\"Карта\",3,\"Перевод\",\"?\")",demo:{c:["Чек","Код оплаты","Способ"],r:[["№101","2"],["№102","1"],["№103","3"]],st:[
+ {go:"C2",t:"=SWITCH(B2,1,\"Наличные\",2,\"Карта\",3,\"Перевод\",\"?\")",cap:"Код 1 → Наличные, 2 → Карта, 3 → Перевод"},
+ {enter:1,v:"Карта"},
+ {fill:"C3:C4",v:["Наличные","Перевод"],w:1500}]}},
+// ===== look
+{c:"look",g:"other",t:"ВПР по шкале (скидки, тарифы, бонусы)",k:"впр приблизительный интервальный просмотр истина шкала скидок тариф бонус диапазон шкала жеңілдік",d:"Если нужно найти не точное значение, а «попадание в диапазон» (скидка от суммы, бонус от выполнения) — ВПР с ИСТИНА. Шкала должна быть отсортирована по возрастанию.",s:["Сделайте шкалу: «от» и значение, по возрастанию.","=ВПР(сумма; шкала; 2; ИСТИНА) — найдёт ближайший меньший порог."],f:"=VLOOKUP(B2,$E$2:$F$4,2,TRUE)",demo:{c:["Клиент","Сумма","Скидка","","От суммы","Скидка"],r:[["ТОО Альфа","50 000","","","0","0%"],["ТОО Бета","120 000","","","100 000","5%"],["ИП Каспий","700 000","","","500 000","10%"]],st:[
+ {cap:"Шкала справа: от 100 000 — 5%, от 500 000 — 10%"},
+ {go:"C2",t:"=VLOOKUP(B2,$E$2:$F$4,2,TRUE)",hl:"E2:F4",cap:"ИСТИНА — приблизительный поиск: ближайший порог снизу"},
+ {enter:1,v:"0%"},
+ {fill:"C3:C4",v:["5%","10%"],cap:"120 000 попало в «от 100 000», 700 000 — в «от 500 000»",w:1800}]}},
+{c:"look",g:"other",t:"Значение на пересечении строки и столбца",k:"индекс поискпоз поискпоз двумерный поиск пересечение матрица строка столбец",d:"Найти число в таблице по двум признакам: город (строка) и товар (столбец).",s:["ИНДЕКС(таблица; номер строки; номер столбца).","Номер строки ищет ПОИСКПОЗ по городам, номер столбца — ПОИСКПОЗ по товарам."],f:"=INDEX(B2:D4,MATCH(G1,A2:A4,0),MATCH(G2,B1:D1,0))",demo:{c:["","Чай","Кофе","Сахар","","Город:","Астана"],r:[["Алматы","12 000","18 000","5 000","","Товар:","Кофе"],["Астана","9 000","11 000","4 000","","Продажи:"],["Шымкент","7 000","6 000","3 000"]],st:[
+ {cap:"Нужны продажи кофе в Астане"},
+ {go:"G3",t:"=INDEX(B2:D4,MATCH(G1,A2:A4,0),MATCH(G2,B1:D1,0))",hl:"B2:D4",cap:"ИНДЕКС(таблица; строка «Астана»; столбец «Кофе»)"},
+ {enter:1,v:"11 000"},
+ {mark:["C3"],cap:"Нашли значение на пересечении",w:1700}]}},
+{c:"look",g:"other",t:"ГПР: поиск в горизонтальной таблице",k:"гпр hlookup горизонтальная таблица по строкам поиск",d:"Как ВПР, но таблица расположена горизонтально: ищет в первой строке и берёт значение из строки ниже.",s:["=ГПР(что ищем; таблица; номер строки; ЛОЖЬ)."],f:"=HLOOKUP(B5,B1:E2,2,FALSE)",demo:{c:["Месяц","Янв","Фев","Мар","Апр"],r:[["План","100 000","120 000","110 000","130 000"],[],[],["Какой месяц:","Мар"],["План:"]],st:[
+ {go:"B6",t:"=HLOOKUP(B5,B1:E2,2,FALSE)",hl:"B1:E2",cap:"Ищем «Мар» в первой строке, берём 2-ю строку"},
+ {enter:1,v:"110 000",w:1600}]}},
+// ===== text
+{c:"text",g:"text",t:"Взять фамилию из ФИО (до пробела)",k:"фамилия из фио до пробела найти find левсимв первое слово",d:"НАЙТИ находит позицию пробела, ЛЕВСИМВ берёт всё до неё.",s:["=НАЙТИ(\" \";A2) — номер позиции первого пробела.","=ЛЕВСИМВ(A2;НАЙТИ(\" \";A2)-1) — текст до пробела."],f:"=LEFT(A2,FIND(\" \",A2)-1)",demo:{c:["ФИО","Фамилия"],r:[["Ахметова Асель Нурлановна"],["Сапаров Ерлан Маратович"],["Ким Дана Сергеевна"]],st:[
+ {go:"B2",t:"=LEFT(A2,FIND(\" \",A2)-1)",cap:"Берём символы слева до первого пробела"},
+ {enter:1,v:"Ахметова"},
+ {fill:"B3:B4",v:["Сапаров","Ким"],w:1500}]}},
+{c:"text",g:"text",t:"Текст до или после символа (ТЕКСТДО, ТЕКСТПОСЛЕ)",k:"текстдо текстпосле textbefore textafter до символа после символа email домен",d:"Берёт часть текста до или после указанного символа. Excel 365 / 2024.",s:["=ТЕКСТДО(A2;\"@\") — всё до @.","=ТЕКСТПОСЛЕ(A2;\"@\") — всё после @."],f:"=TEXTAFTER(A2,\"@\")",demo:{c:["Email","Логин","Домен"],r:[["asel@alesgroup.kz"],["erlan.s@mail.kz"],["dana@gmail.com"]],st:[
+ {go:"B2",t:"=TEXTBEFORE(A2,\"@\")"},{enter:1,v:"asel"},{fill:"B3:B4",v:["erlan.s","dana"]},
+ {go:"C2",t:"=TEXTAFTER(A2,\"@\")"},{enter:1,v:"alesgroup.kz"},{fill:"C3:C4",v:["mail.kz","gmail.com"],w:1500}]}},
+{c:"text",g:"text cond",t:"Содержит ли ячейка слово",k:"содержит слово найти в тексте поиск епусто ечисло search есть ли слово құрамында",d:"ПОИСК находит слово внутри текста (без учёта регистра), ЕЧИСЛО превращает результат в да/нет.",s:["=ЕЧИСЛО(ПОИСК(\"ТОО\";A2)) — ИСТИНА, если есть.","Внутри ЕСЛИ подпишите результат.","Для подсчёта: =СЧЁТЕСЛИ(A:A;\"*ТОО*\")."],f:"=IF(ISNUMBER(SEARCH(\"ТОО\",A2)),\"Юрлицо\",\"Физлицо\")",demo:{c:["Контрагент","Тип"],r:[["ТОО «Альфа»"],["Иванов И.И."],["ТОО «Каспий»"],["ИП Ахметова"]],st:[
+ {go:"B2",t:"=IF(ISNUMBER(SEARCH(\"ТОО\",A2)),\"Юрлицо\",\"Физлицо\")",cap:"Ищем «ТОО» внутри названия"},
+ {enter:1,v:"Юрлицо"},
+ {fill:"B3:B5",v:["Физлицо","Юрлицо","Физлицо"],w:1500}]}},
+{c:"text",g:"text",t:"Добавить ведущие нули (000123)",k:"ведущие нули нули в начале код табельный номер 000 формат 000000 алдыңғы нөлдер",d:"Excel убирает нули в начале числа. Чтобы их сохранить — пользовательский формат или ТЕКСТ.",s:["Выделите ячейки → Ctrl + 1 → «(все форматы)».","В поле «Тип» впишите столько нулей, сколько нужно цифр: 000000.","Формулой: =ТЕКСТ(A2;\"000000\")."],f:"=TEXT(A2,\"000000\")",sh:"Ctrl + 1",demo:{c:["Табельный №"],r:[["123"],["4567"],["89"]],st:[
+ {sel:"A2:A4",cap:"Номера должны быть из 6 цифр"},
+ {key:"Ctrl + 1",dlg:{t:"Формат ячеек → (все форматы)",o:["Основной","0","0,00","000000"],p:"000000"},cap:"Тип: 000000"},
+ {set:{A2:"000123",A3:"004567",A4:"000089"},cap:"Нули на месте, а значение осталось числом",w:1600}]}},
+{c:"text",g:"text",t:"Разделить текст формулой (ТЕКСТРАЗД)",k:"текстразд textsplit разделить формулой по пробелу по запятой бөлу",d:"Разбивает текст по разделителю сразу на несколько ячеек. Excel 365 / 2024.",s:["=ТЕКСТРАЗД(A2;\" \") — по пробелу.","Результат «разливается» вправо сам."],f:"=TEXTSPLIT(A2,\" \")",demo:{c:["ФИО","Фамилия","Имя","Отчество"],r:[["Ахметова Асель Нурлановна"],["Сапаров Ерлан Маратович"]],st:[
+ {go:"B2",t:"=TEXTSPLIT(A2,\" \")"},
+ {enter:1,v:"Ахметова"},
+ {spill:"B2",v:[["Ахметова","Асель","Нурлановна"]]},
+ {go:"B3",t:"=TEXTSPLIT(A3,\" \")"},{enter:1,v:"Сапаров"},{spill:"B3",v:[["Сапаров","Ерлан","Маратович"]],w:1500}]}},
+{c:"text",g:"text",t:"Убрать первые или последние символы",k:"удалить первые символы убрать префикс последние символы заменить replace правсимв длстр",d:"Например, убрать «KZ-» из начала кода.",s:["Без первых 3 символов: =ПРАВСИМВ(A2;ДЛСТР(A2)-3).","Без последних 2: =ЛЕВСИМВ(A2;ДЛСТР(A2)-2)."],f:"=RIGHT(A2,LEN(A2)-3)",demo:{c:["Код","Без префикса"],r:[["KZ-10451"],["KZ-2207"],["KZ-90"]],st:[
+ {go:"B2",t:"=RIGHT(A2,LEN(A2)-3)",cap:"Длина минус 3 — столько символов берём справа"},
+ {enter:1,v:"10451"},{fill:"B3:B4",v:["2207","90"],w:1500}]}},
+{c:"text",g:"text compare",t:"Сравнить два текста точно (СОВПАД)",k:"совпад exact сравнить текст точно регистр одинаковые",d:"Обычное «=» не различает заглавные и строчные буквы. СОВПАД сравнивает точь-в-точь.",s:["=СОВПАД(A2;B2) — ИСТИНА, только если тексты полностью одинаковы."],f:"=EXACT(A2,B2)",demo:{c:["Пароль 1","Пароль 2","Совпадает?"],r:[["Alma2026","Alma2026"],["Alma2026","alma2026"]],st:[
+ {go:"C2",t:"=EXACT(A2,B2)"},{enter:1,v:"ИСТИНА"},{fill:"C3:C3",v:["ЛОЖЬ"]},{mark:["C3"],cap:"Отличается одна буква регистра — СОВПАД это видит",w:1600}]}},
+// ===== date
+{c:"date",g:"date count",t:"Сколько дней между датами",k:"разница дат дней между датами дни days просрочка күндер айырмасы",d:"Даты — это числа, поэтому разность дат даёт количество дней.",s:["=B2-A2 — дней между датами.","Если получилась дата вместо числа — поставьте формат «Общий»."],f:"=B2-A2",demo:{c:["Начало","Конец","Дней"],r:[["01.11.2026","04.12.2026"],["15.01.2026","04.12.2026"],["04.12.2026","01.03.2027"]],st:[
+ {go:"C2",t:"=B2-A2"},{enter:1,v:"33"},{fill:"C3:C4",v:["323","87"],w:1500}]}},
+{c:"date",g:"date text",t:"День недели словом",k:"день недели словом понедельник название дня текст дддд апта күні",d:"ТЕКСТ с кодом \"ДДДД\" выводит полное название дня, \"ДДД\" — сокращённое.",s:["=ТЕКСТ(A2;\"ДДДД\") — «пятница».","В английском Excel код \"dddd\"."],f:"=TEXT(A2,\"dddd\")",fru:"=ТЕКСТ(A2;\"ДДДД\")",demo:{c:["Дата","День недели"],r:[["04.12.2026"],["01.12.2026"],["07.12.2026"]],st:[
+ {go:"B2",t:"=TEXT(A2,\"dddd\")",tr:"=ТЕКСТ(A2;\"ДДДД\")"},{enter:1,v:"пятница"},{fill:"B3:B4",v:["вторник","понедельник"],w:1500}]}},
+{c:"date",g:"date",t:"Дата через N рабочих дней (РАБДЕНЬ)",k:"рабдень workday срок исполнения через рабочих дней дедлайн мерзім",d:"Срок исполнения: дата + N рабочих дней без выходных (и праздников, если указать их списком).",s:["=РАБДЕНЬ(дата; дней) — без суббот и воскресений.","Третий аргумент — диапазон с праздниками."],f:"=WORKDAY(A2,10)",demo:{c:["Поручение от","Раб. дней","Срок"],r:[["04.12.2026","10"],["20.11.2026","5"]],st:[
+ {go:"C2",t:"=WORKDAY(A2,B2)",cap:"Пропускает субботы и воскресенья"},{enter:1,v:"18.12.2026"},{fill:"C3:C3",v:["27.11.2026"],cap:"Праздники учитываются, если указать их третьим аргументом",w:1700}]}},
+{c:"date",g:"date",t:"Номер недели",k:"номер недели неделя weeknum номнедели апта нөмірі",d:"Номер недели года — для недельных отчётов.",s:["=НОМНЕДЕЛИ(A2;2) — неделя с понедельника.","Или =НОМНЕДЕЛИ.ISO(A2) — по международному стандарту."],f:"=WEEKNUM(A2,2)",demo:{c:["Дата","Неделя"],r:[["04.12.2026"],["15.03.2026"],["20.07.2026"]],st:[
+ {go:"B2",t:"=WEEKNUM(A2,2)",cap:"2 — неделя начинается с понедельника"},{enter:1,v:"49"},{fill:"B3:B4",v:["11","30"],w:1500}]}},
+{c:"date",g:"date",t:"Собрать дату из дня, месяца и года",k:"дата date собрать дату из частей день месяц год күн ай жыл",d:"Когда день, месяц и год лежат в разных столбцах.",s:["=ДАТА(год; месяц; день)."],f:"=DATE(C2,B2,A2)",demo:{c:["День","Месяц","Год","Дата"],r:[["4","12","2026"],["15","3","1995"]],st:[
+ {go:"D2",t:"=DATE(C2,B2,A2)",cap:"Порядок: год, месяц, день"},{enter:1,v:"04.12.2026"},{fill:"D3:D3",v:["15.03.1995"],w:1500}]}},
+{c:"date",g:"date sum",t:"Посчитать отработанные часы",k:"часы работы время разница во времени табель сколько часов уақыт сағат",d:"Время в Excel — доля суток, его можно вычитать. Для сумм больше 24 часов нужен формат [ч]:мм.",s:["=B2-A2 — сколько прошло времени.","Сумма часов: выделите итог, Ctrl + 1 → (все форматы) → [ч]:мм."],f:"=B2-A2",demo:{c:["Приход","Уход","Часы"],r:[["09:00","18:00"],["08:30","17:45"],["10:00","19:30"]],st:[
+ {go:"C2",t:"=B2-A2"},{enter:1,v:"9:00"},{fill:"C3:C4",v:["9:15","9:30"]},
+ {go:"C5",t:"=SUM(C2:C4)"},{enter:1,v:"27:45",cap:"Итог в формате [ч]:мм — иначе 27 часов показались бы как 3:45",w:1800}]}},
+{c:"date",g:"date",t:"Квартал из даты",k:"квартал из даты q1 q4 тоқсан квартальный отчёт",d:"Номер квартала: месяц делим на 3 и округляем вверх.",s:["=ОКРУГЛВВЕРХ(МЕСЯЦ(A2)/3;0) — число 1–4.","С подписью: =\"Q\"&ОКРУГЛВВЕРХ(МЕСЯЦ(A2)/3;0)."],f:"=\"Q\"&ROUNDUP(MONTH(A2)/3,0)",demo:{c:["Дата","Квартал"],r:[["04.12.2026"],["15.03.2026"],["20.07.2026"]],st:[
+ {go:"B2",t:"=\"Q\"&ROUNDUP(MONTH(A2)/3,0)"},{enter:1,v:"Q4"},{fill:"B3:B4",v:["Q1","Q3"],w:1500}]}},
+// ===== data
+{c:"data",g:"sort",t:"Сортировка по нескольким столбцам",k:"сортировка по нескольким уровням добавить уровень сначала по городу потом по сумме",d:"Например: сначала по городу (А→Я), внутри города — по сумме (по убыванию).",s:["«Данные» → «Сортировка».","Первый уровень: Город, от А до Я.","«Добавить уровень»: Сумма, по убыванию → OK."],demo:{c:["Город","Менеджер","Сумма"],r:[["Астана","Ерлан","80 000"],["Алматы","Асель","120 000"],["Астана","Данияр","70 000"],["Алматы","Жанна","145 000"],["Алматы","Тимур","60 000"]],st:[
+ {go:"A2",menu:"Данные → Сортировка"},
+ {dlg:{t:"Сортировка",o:["Сортировать по: Город — от А до Я","Затем по: Сумма — по убыванию","[ Добавить уровень ]"],p:"Затем по: Сумма — по убыванию"},cap:"Два уровня: город, затем сумма"},
+ {rows:[["Алматы","Жанна","145 000"],["Алматы","Асель","120 000"],["Алматы","Тимур","60 000"],["Астана","Ерлан","80 000"],["Астана","Данияр","70 000"]],sel:"A1:C6",cap:"Города по алфавиту, внутри — от большей суммы к меньшей",w:1800}]}},
+{c:"data",g:"group sum",t:"Промежуточные итоги по группам",k:"промежуточные итоги subtotal итог по каждому городу группы данные",d:"Excel сам вставит строки «Итог» после каждой группы. Таблицу сначала отсортируйте по нужному столбцу.",s:["Отсортируйте по столбцу группировки (например, Город).","«Данные» → «Промежуточный итог».","При каждом изменении в: Город, операция: Сумма, добавить итоги по: Сумма → OK."],demo:{c:["Город","Менеджер","Сумма"],r:[["Алматы","Асель","120 000"],["Алматы","Жанна","145 000"],["Астана","Ерлан","80 000"],["Астана","Данияр","70 000"]],n:9,st:[
+ {go:"A2",menu:"Данные → Промежуточный итог"},
+ {dlg:{t:"Промежуточные итоги",o:["При каждом изменении в: Город","Операция: Сумма","Добавить итоги по: ☑ Сумма"],p:"Операция: Сумма"}},
+ {rows:[["Алматы","Асель","120 000"],["Алматы","Жанна","145 000"],["Итог Алматы","","265 000"],["Астана","Ерлан","80 000"],["Астана","Данияр","70 000"],["Итог Астана","","150 000"],["Общий итог","","415 000"]],cls:{"A4:C4":"b","A7:C7":"b","A8:C8":"b"},cap:"После каждого города — строка с итогом",w:1800}]}},
+{c:"data",g:"group",t:"Группировка строк (свернуть / развернуть)",k:"группировка сгруппировать свернуть развернуть плюс минус структура топтау",d:"Сворачивает детали и оставляет на виду только итоги. Слева появляются кнопки «+» и «−».",s:["Выделите строки с деталями.","«Данные» → «Группировать» (Shift + Alt + →).","Нажмите «−» слева, чтобы свернуть, «+» — развернуть."],sh:"Shift + Alt + →",demo:{c:["Статья","Сумма"],r:[["Зарплата","500 000"],["Аренда","200 000"],["Связь","30 000"],["Итого расходы","730 000"]],k:{"A5:B5":"b"},st:[
+ {sel:"A2:B4",cap:"Выделяем строки с деталями"},
+ {key:"Shift + Alt + →",menu:"Данные → Группировать"},
+ {hide:[2,3,4],sel:"A5:B5",cap:"Детали свёрнуты — видно только итог. «+» слева разворачивает обратно",w:1800}]}},
+{c:"data",g:"only",t:"Срезы — кнопки для фильтра",k:"срез срезы slicer кнопки фильтра наглядный фильтр",d:"Срез — панель с кнопками для фильтрации умной или сводной таблицы. Удобно на дашбордах.",s:["Встаньте в умную или сводную таблицу.","«Вставка» → «Срез» → отметьте столбец (например, Город).","Нажимайте кнопки — таблица фильтруется."],demo:{c:["Менеджер","Город","Сумма","",""],r:[["Асель","Алматы","120 000"],["Ерлан","Астана","80 000"],["Дана","Алматы","95 000"],["Тимур","Шымкент","60 000"]],k:{"A1:C1":"tg"},st:[
+ {go:"A2",menu:"Вставка → Срез",cap:"Добавляем срез по «Город»"},
+ {dd:"E1",o:["Алматы","Астана","Шымкент"],p:"Астана",keep:1,cap:"Нажимаем кнопку «Астана»"},
+ {hide:[2,4,5],cap:"Осталась только Астана",w:1700}]}},
+{c:"data",g:"",t:"Подбор параметра",k:"подбор параметра goal seek что если обратный расчёт сколько нужно чтобы",d:"Обратный расчёт: Excel сам подберёт значение ячейки, чтобы формула дала нужный результат.",s:["«Данные» → «Анализ “что если”» → «Подбор параметра».","Установить в ячейке: ячейка с формулой; значение: цель; изменяя ячейку: что подбирать → OK."],demo:{c:["Показатель","Значение"],f:{B4:"=B2*B3"},r:[["Цена","2 500"],["Количество","300"],["Выручка","750 000"]],st:[
+ {cap:"Сколько штук нужно продать, чтобы выручка стала 1 000 000?"},
+ {go:"B4",menu:"Данные → Анализ «что если» → Подбор параметра"},
+ {dlg:{t:"Подбор параметра",o:["Установить в ячейке: B4","Значение: 1000000","Изменяя значение ячейки: B3"],p:""}},
+ {set:{B3:"400",B4:"1 000 000"},cap:"Ответ: 400 штук",w:1700}]}},
+{c:"data",g:"list",t:"Разрешить ввод только чисел или дат",k:"проверка данных ограничить ввод только числа целое число дата диапазон ошибка ввода",d:"Excel не даст ввести неверное значение и покажет сообщение.",s:["Выделите ячейки → «Данные» → «Проверка данных».","Тип: «Целое число» (или «Дата»), между 1 и 100.","На вкладке «Сообщение об ошибке» можно написать свой текст."],demo:{c:["Сотрудник","Оценка (1–100)"],r:[["Асель"],["Ерлан"]],st:[
+ {sel:"B2:B3",menu:"Данные → Проверка данных"},
+ {dlg:{t:"Проверка вводимых значений",o:["Тип данных: Целое число","Значение: между","Минимум: 1    Максимум: 100"],p:"Тип данных: Целое число"}},
+ {go:"B2",t:"150"},
+ {dlg:{t:"Microsoft Excel",o:["Это значение не соответствует ограничениям проверки данных."],p:""},cap:"150 не принимается"},
+ {t:"85",v:"85",cap:"А 85 — пожалуйста",w:1500}]}},
+{c:"data",g:"other",t:"Загрузить данные из CSV или текстового файла",k:"импорт csv текстовый файл выгрузка из 1с загрузить данные power query из текста",d:"Выгрузки из 1С и других систем часто приходят в CSV. Импорт сохраняет кодировку и разбивает по столбцам.",s:["«Данные» → «Из текста/CSV» → выберите файл.","Проверьте кодировку (обычно 65001: UTF-8 или 1251: Кириллица) и разделитель.","«Загрузить» — данные появятся на новом листе в виде таблицы."],demo:{c:["","",""],r:[],n:6,st:[
+ {menu:"Данные → Из текста/CSV",cap:"Выбираем файл выгрузки"},
+ {dlg:{t:"продажи.csv",o:["Источник файла: 65001: Юникод (UTF-8)","Разделитель: Точка с запятой","[ Загрузить ]"],p:"[ Загрузить ]"}},
+ {hdr:["Дата","Менеджер","Сумма"],rows:[["01.11","Асель","120 000"],["02.11","Ерлан","80 000"],["03.11","Дана","95 000"]],cls:{"A1:C1":"tg"},cap:"Данные загружены и разбиты по столбцам",w:1700}]}},
+{c:"data",g:"sort",t:"Сортировка формулой по другому столбцу (СОРТПО)",k:"сортпо sortby сортировать формулой динамическая сортировка рейтинг",d:"Выводит отсортированную копию таблицы, которая обновляется сама. Excel 2021 / 365.",s:["=СОРТПО(что выводим; по чему сортируем; -1) — −1 по убыванию."],f:"=SORTBY(A2:B6,B2:B6,-1)",demo:{c:["Менеджер","Продажи","","Рейтинг","Продажи"],r:[["Ерлан","80 000"],["Асель","120 000"],["Дана","45 000"],["Тимур","95 000"],["Жанна","60 000"]],st:[
+ {go:"D2",t:"=SORTBY(A2:B6,B2:B6,-1)",hl:"A2:B6"},{enter:1,v:"Асель"},
+ {spill:"D2",v:[["Асель","120 000"],["Тимур","95 000"],["Ерлан","80 000"],["Жанна","60 000"],["Дана","45 000"]],cap:"Отсортированная копия — исходная таблица не тронута",w:1700}]}},
+{c:"data",g:"group",t:"Обновить сводную таблицу",k:"обновить сводную refresh pivot данные изменились не обновляется alt+f5",d:"Сводная не пересчитывается сама: после изменения исходных данных её нужно обновить.",s:["Встаньте в сводную → правая кнопка → «Обновить» (Alt + F5).","Обновить все сводные книги: Ctrl + Alt + F5.","Если добавляете строки — делайте исходник умной таблицей (Ctrl + T), тогда новые строки попадут в сводную."],sh:"Alt + F5",demo:{c:["Менеджер","Сумма","","Названия строк","Сумма по полю"],r:[["Асель","120 000","","Асель","120 000"],["Ерлан","80 000","","Ерлан","80 000"],["","","","Общий итог","200 000"]],k:{"D1:E1":"tg"},st:[
+ {go:"B2",t:"150 000",v:"150 000",cap:"Меняем данные — сводная пока не изменилась"},
+ {mark:["E2"]},
+ {unmark:1,go:"D2",key:"Alt + F5",set:{E2:"150 000",E4:"230 000"},cap:"Alt + F5 — сводная обновилась",w:1600}]}},
+// ===== fmt
+{c:"fmt",g:"",t:"Скрыть и показать строки и столбцы",k:"скрыть столбец показать столбец скрыть строку отобразить ctrl+9 ctrl+0 жасыру",d:"Скрытые данные не удаляются — их просто не видно.",s:["Скрыть строки: Ctrl + 9, столбцы: Ctrl + 0.","Показать: выделите соседние столбцы → правая кнопка → «Показать».","Ctrl + Shift + 9 — показать строки."],sh:"Ctrl + 0",demo:{c:["Менеджер","Служебное","Сумма"],r:[["Асель","id-114","120 000"],["Ерлан","id-208","80 000"]],st:[
+ {sel:"B1:B3",cap:"Выделяем лишний столбец"},
+ {key:"Ctrl + 0",cw:{B:6},sel:"C1:C3",cap:"Ctrl + 0 — столбец скрыт (данные не удалены)"},
+ {sel:"A1:C3",cap:"Чтобы показать: выделяем соседние столбцы → правая кнопка → «Показать»"},
+ {cw:{B:96},w:1500}]}},
+{c:"fmt",g:"visual",t:"Границы таблицы",k:"границы рамка обвести таблицу все границы линии шекаралар",d:"Без границ таблица при печати сливается. «Все границы» — самый частый вариант.",s:["Выделите таблицу.","«Главная» → кнопка «Границы» → «Все границы».","Быстро: Ctrl + Shift + 7 (&) — внешняя рамка."],sh:"Ctrl + Shift + &",demo:{c:["Менеджер","Сумма"],r:[["Асель","120 000"],["Ерлан","80 000"],["Дана","95 000"]],st:[
+ {sel:"A1:B4",menu:"Главная → Границы → Все границы"},
+ {cls:{"A1:B4":"bd"},cap:"Таблица аккуратно расчерчена — так она и напечатается",w:1600}]}},
+{c:"fmt",g:"visual",t:"Заливка цветом и цвет текста",k:"заливка цвет ячейки покрасить цвет шрифта выделить цветом бояу",d:"Цвет помогает выделить важное: итоги, просрочки, заголовки.",s:["Выделите ячейки.","«Главная» → ведёрко «Цвет заливки» или «А» — «Цвет шрифта».","Убрать: «Нет заливки»."],demo:{c:["Задача","Статус"],r:[["Отчёт за ноябрь","Готово"],["План на 2027","В работе"],["Акт сверки","Просрочено"]],st:[
+ {sel:"B4",menu:"Главная → Цвет заливки",cls:{"B4":"rd"},cap:"Просрочку — красным"},
+ {sel:"B2",cls:{"B2":"gr"},cap:"Готовое — зелёным"},
+ {sel:"A1:B1",cls:{"A1:B1":"tg"},cap:"Заголовок — цветом фирмы",w:1500}]}},
+{c:"fmt",g:"visual",t:"Гистограммы внутри ячеек",k:"гистограммы в ячейках полосы data bars условное форматирование график в ячейке",d:"Полоска в ячейке показывает величину числа — таблица становится наглядной без диаграммы.",s:["Выделите числа.","«Главная» → «Условное форматирование» → «Гистограммы» → выберите цвет."],demo:{c:["Менеджер","Продажи"],cw:{B:170},r:[["Асель","225 000"],["Ерлан","150 000"],["Данияр","95 000"],["Жанна","180 000"],["Тимур","60 000"]],st:[
+ {sel:"B2:B6",menu:"Главная → Условное форматирование → Гистограммы"},
+ {bars:{B2:100,B3:67,B4:42,B5:80,B6:27},cap:"Длина полосы — величина продаж",w:1800}]}},
+{c:"fmt",g:"visual",t:"Цветовая шкала",k:"цветовая шкала красный зелёный тепловая карта условное форматирование heatmap",d:"Ячейки окрашиваются от красного (мало) до зелёного (много) — тепловая карта.",s:["Выделите числа.","«Условное форматирование» → «Цветовые шкалы» → «Зелёный — жёлтый — красный»."],demo:{c:["Менеджер","Выполнение"],r:[["Асель","112%"],["Ерлан","80%"],["Дана","100%"],["Тимур","65%"],["Жанна","115%"]],st:[
+ {sel:"B2:B6",menu:"Главная → Условное форматирование → Цветовые шкалы"},
+ {cls:{"B2":"gr","B6":"gr","B4":"yl","B3":"or","B5":"rd"},cap:"Сразу видно лидеров и отстающих",w:1800}]}},
+{c:"fmt",g:"",t:"Очистить только формат",k:"очистить формат убрать форматирование удалить формат оставить значения тазалау",d:"Убирает цвета, рамки и шрифты, оставляя сами данные.",s:["Выделите ячейки.","«Главная» → ластик «Очистить» → «Очистить форматы»."],demo:{c:["Менеджер","Сумма"],k:{"A1:B1":"tg","B2":"rd","B3":"gr","A2:B3":"bd"},r:[["Асель","120 000"],["Ерлан","80 000"]],st:[
+ {sel:"A1:B3",menu:"Главная → Очистить → Очистить форматы"},
+ {uncls:"tg",w:10},{uncls:"rd",w:10},{uncls:"gr",w:10},{uncls:"bd",cap:"Формат убран — данные на месте",w:1500}]}},
+{c:"fmt",g:"",t:"Примечание к ячейке",k:"примечание комментарий заметка к ячейке красный уголок shift+f2 ескертпе",d:"Пояснение к ячейке, видно при наведении мыши (красный уголок).",s:["Правая кнопка по ячейке → «Новое примечание» (Shift + F2).","Напишите текст и щёлкните мимо.","Совместная переписка — «Новый примечание/комментарий» (Ctrl + Shift + F2) в Microsoft 365."],sh:"Shift + F2",demo:{c:["Менеджер","Сумма"],r:[["Асель","120 000"],["Ерлан","80 000"]],st:[
+ {go:"B3",key:"Shift + F2",cap:"Добавляем примечание"},
+ {note:{a:"B3",t:"Часть оплаты придёт в декабре"},cap:"Красный уголок — при наведении видно пояснение",w:2000}]}},
+{c:"fmt",g:"",t:"Гиперссылка в ячейке",k:"гиперссылка ссылка на сайт на файл на лист ctrl+k сілтеме",d:"Ссылка на сайт, файл, другой лист или email.",s:["Выделите ячейку → Ctrl + K.","Укажите адрес или выберите «Место в документе» → OK.","Формулой: =ГИПЕРССЫЛКА(\"https://…\";\"Текст\")."],sh:"Ctrl + K",demo:{c:["Документ","Ссылка"],r:[["Регламент","Открыть"]],st:[
+ {go:"B2",key:"Ctrl + K"},
+ {dlg:{t:"Вставка гиперссылки",o:["Адрес: https://alesgroup.kz/docs","Текст: Открыть"],p:"Адрес: https://alesgroup.kz/docs"}},
+ {cls:{"B2":"ln"},cap:"Ссылка готова — клик открывает документ",w:1500}]}},
+{c:"fmt",g:"date",t:"Формат даты (4 декабря 2026 г.)",k:"формат даты длинная дата месяц словом дд.мм.гггг дата пишется числом күн пішімі",d:"Одну и ту же дату можно показать по-разному, не меняя значения.",s:["Выделите даты → Ctrl + 1 → «Дата».","Выберите вид: 14.03.2012, 14 марта 2012 г. и т. д.","Свой вид: «(все форматы)» → ДД ММММ ГГГГ."],sh:"Ctrl + 1",demo:{c:["Дата"],cw:{A:170},r:[["04.12.2026"],["15.03.2026"]],st:[
+ {sel:"A2:A3",key:"Ctrl + 1"},
+ {dlg:{t:"Формат ячеек → Дата",o:["14.03.12","14.03.2012","14 мар 12","14 марта 2012 г."],p:"14 марта 2012 г."}},
+ {set:{A2:"4 декабря 2026 г.",A3:"15 марта 2026 г."},w:1600}]}},
+// ===== sheet
+{c:"sheet",g:"",t:"Переименовать лист",k:"переименовать лист название листа ярлык парақ атауы",d:"Понятные названия листов упрощают ссылки и навигацию.",s:["Дважды щёлкните по ярлыку листа внизу.","Введите новое имя → Enter.","Или правая кнопка по ярлыку → «Переименовать»."],demo:{c:["Менеджер","Сумма"],r:[["Асель","120 000"]],tabs:["Лист1","Лист2"],st:[
+ {cap:"Дважды щёлкаем по ярлыку «Лист1»"},
+ {tabs:["Продажи","Лист2"],tab:0,cap:"Пишем «Продажи» → Enter",w:1600}]}},
+{c:"sheet",g:"",t:"Копировать или переместить лист",k:"копировать лист дублировать лист переместить лист в другую книгу создать копию",d:"Копия листа со всеми формулами и форматами — например, для следующего месяца.",s:["Правая кнопка по ярлыку → «Переместить или скопировать».","Отметьте «Создать копию» → OK.","Быстро: тяните ярлык мышью с зажатым Ctrl."],demo:{c:["Менеджер","План"],r:[["Асель","100 000"]],tabs:["Ноябрь"],st:[
+ {menu:"Ярлык листа → Переместить или скопировать"},
+ {dlg:{t:"Переместить или скопировать",o:["Перед листом: (переместить в конец)","☑ Создать копию"],p:"☑ Создать копию"}},
+ {tabs:["Ноябрь","Ноябрь (2)"],tab:1,cap:"Копия готова — переименуйте её в «Декабрь»",w:1600}]}},
+{c:"sheet",g:"other",t:"Ссылка на ячейку другого листа",k:"ссылка на другой лист данные с другого листа лист! связать листы басқа парақ",d:"Чтобы взять значение с другого листа, пишут имя листа и «!».",s:["Начните формулу знаком =.","Перейдите на нужный лист и щёлкните ячейку → Enter.","Получится, например: =Продажи!B7. Если в имени пробел — 'План 2027'!B7."],f:"=Продажи!B7",demo:{c:["Показатель","Значение"],r:[["Продажи за ноябрь",""]],tabs:["Отчёт","Продажи"],st:[
+ {go:"B2",t:"=Продажи!B7",cap:"Имя листа, «!», адрес ячейки"},
+ {enter:1,v:"710 000",cap:"Значение подтянулось с листа «Продажи»",w:1600}]}},
+{c:"sheet",g:"",t:"Цвет ярлыка листа",k:"цвет ярлыка листа покрасить лист цвет вкладки",d:"Цветные ярлыки помогают быстро находить нужные листы.",s:["Правая кнопка по ярлыку → «Цвет ярлычка» → выберите цвет."],demo:{c:["",""],r:[],tabs:["Итоги","Январь","Февраль"],st:[
+ {menu:"Ярлык листа → Цвет ярлычка"},
+ {tabc:{0:"#ffd23f"},cap:"Главный лист теперь выделяется",w:1500}]}},
+{c:"sheet",g:"",t:"Скрыть и показать лист",k:"скрыть лист показать лист отобразить скрытый лист парақты жасыру",d:"Служебные листы со справочниками можно скрыть.",s:["Правая кнопка по ярлыку → «Скрыть».","Показать: правая кнопка по любому ярлыку → «Показать» → выберите лист."],demo:{c:["",""],r:[],tabs:["Отчёт","Справочник","Данные"],st:[
+ {menu:"Ярлык «Справочник» → Скрыть"},
+ {tabs:["Отчёт","Данные"],tab:0,cap:"Лист скрыт, но формулы со ссылками на него работают",w:1600}]}},
+{c:"sheet",g:"print",t:"Сохранить как PDF",k:"сохранить pdf экспорт в pdf сохранить как f12 отправить pdf",d:"PDF удобно отправлять — никто случайно не изменит данные.",s:["F12 (или «Файл» → «Сохранить как»).","Тип файла: PDF → «Сохранить».","Через «Параметры» можно выбрать: весь лист, выделение или всю книгу."],sh:"F12",demo:{c:["Менеджер","Сумма"],r:[["Асель","120 000"],["Ерлан","80 000"]],st:[
+ {key:"F12",dlg:{t:"Сохранение документа",o:["Имя файла: Отчёт ноябрь","Тип файла: PDF (*.pdf)","[ Сохранить ]"],p:"Тип файла: PDF (*.pdf)"},cap:"F12 → тип файла PDF"},
+ {dlg:{t:"Сохранение документа",o:["Имя файла: Отчёт ноябрь","Тип файла: PDF (*.pdf)","[ Сохранить ]"],p:"[ Сохранить ]"},cap:"Готово — файл PDF рядом с книгой",w:1500}]}},
+{c:"sheet",g:"",t:"Пароль на открытие файла",k:"пароль на файл зашифровать книгу защитить книгу паролем нельзя открыть құпиясөз",d:"Без пароля файл не откроется. Пароль восстановить нельзя — запишите его.",s:["«Файл» → «Сведения» → «Защитить книгу».","«Зашифровать с использованием пароля» → введите пароль дважды.","Сохраните файл."],demo:{c:["",""],r:[],st:[
+ {menu:"Файл → Сведения → Защитить книгу → Зашифровать с использованием пароля"},
+ {dlg:{t:"Шифрование документа",o:["Пароль: ••••••••","Внимание: забытый пароль восстановить невозможно."],p:"Пароль: ••••••••"},cap:"Вводим пароль и подтверждаем",w:1800}]}},
+{c:"sheet",g:"",t:"Имя для ячейки (вместо $F$1)",k:"имя ячейки именованный диапазон поле имени диспетчер имён ctrl+f3 атау",d:"Ячейке можно дать имя — формулы становятся понятнее: =B2*Курс вместо =B2*$F$1.",s:["Выделите ячейку.","Щёлкните в «Поле имени» слева от строки формул, введите имя (без пробелов) → Enter.","Используйте имя в формулах. Список имён: Ctrl + F3."],sh:"Ctrl + F3",demo:{c:["Товар","Цена, $","Цена, ₸","","Курс $:","520"],r:[["Ноутбук","800"],["Мышь","20"]],st:[
+ {go:"F1",nb:"Курс",cap:"Пишем имя в «Поле имени» слева"},
+ {go:"C2",t:"=B2*Курс",cap:"Теперь в формуле — понятное слово"},
+ {enter:1,v:"416 000"},{fill:"C3:C3",v:["10 400"],w:1500}]}},
+{c:"sheet",g:"text",t:"Проверка орфографии",k:"орфография ошибки в тексте f7 проверка правописания емле",d:"Находит опечатки в тексте ячеек.",s:["Нажмите F7.","Выберите правильный вариант → «Заменить»."],sh:"F7",demo:{c:["Товар"],r:[["Клавиатура"],["Манитор"],["Принтер"]],st:[
+ {key:"F7",go:"A3",dlg:{t:"Орфография: русский",o:["Нет в словаре: Манитор","Варианты: Монитор","[ Заменить ]"],p:"Варианты: Монитор"}},
+ {set:{A3:"Монитор"},cap:"Опечатка исправлена",w:1500}]}},
+{c:"sheet",g:"error",t:"Откуда берутся данные в формуле",k:"влияющие ячейки зависимые ячейки стрелки трассировка проверка формул откуда берётся",d:"Стрелки показывают, какие ячейки участвуют в формуле. Помогает найти ошибку.",s:["Встаньте в ячейку с формулой.","«Формулы» → «Влияющие ячейки».","Убрать стрелки: «Убрать стрелки»."],demo:{c:["Товар","Цена","Кол-во","Сумма"],f:{D2:"=B2*C2"},r:[["Чай","1 200","5","6 000"]],st:[
+ {go:"D2",menu:"Формулы → Влияющие ячейки"},
+ {hl:"B2:C2",cap:"Синим показаны ячейки, из которых считается формула",w:1800}]}},
+// ===== chart
+{c:"chart",g:"visual percent",t:"Круговая диаграмма с процентами",k:"круговая диаграмма доли проценты pie структура дөңгелек",d:"Показывает доли от целого. Лучше всего — до 5–6 частей.",s:["Выделите названия и значения.","«Вставка» → «Круговая».","Нажмите «+» у диаграммы → «Подписи данных» → «Доли» (проценты)."],demo:{c:["Статья","Сумма","","","","",""],r:[["Зарплата","500 000"],["Аренда","200 000"],["Связь","50 000"],["Прочее","250 000"]],n:9,st:[
+ {sel:"A1:B5",menu:"Вставка → Круговая"},
+ {chart:{type:"pie",t:"Расходы",d:[["Зарплата",500],["Аренда",200],["Связь",50],["Прочее",250]]},cap:"Видно, что половина расходов — зарплата",w:2000}]}},
+{c:"chart",g:"visual date",t:"График по месяцам (линейный)",k:"график линейный динамика по месяцам тренд line chart сызықтық",d:"Линия лучше всего показывает изменение во времени.",s:["Выделите месяцы и значения.","«Вставка» → «График» → «График с маркерами»."],demo:{c:["Месяц","Продажи","","","","",""],r:[["Июл","90"],["Авг","110"],["Сен","120"],["Окт","95"],["Ноя","150"]],n:9,st:[
+ {sel:"A1:B6",menu:"Вставка → График"},
+ {chart:{type:"line",t:"Продажи, тыс. ₸",d:[["Июл",90],["Авг",110],["Сен",120],["Окт",95],["Ноя",150]]},cap:"Видно провал в октябре и рост в ноябре",w:2000}]}},
+{c:"chart",g:"visual",t:"Спарклайны — мини-графики в ячейке",k:"спарклайн мини график в ячейке sparkline тренд в строке",d:"Маленький график прямо в ячейке — по одному на каждую строку.",s:["Выделите ячейки, где будут графики.","«Вставка» → «Спарклайны» → «График».","Диапазон данных: строки с числами → OK."],demo:{c:["Менеджер","Сен","Окт","Ноя","Дек","Тренд"],cw:{F:110},r:[["Асель","90","110","120","150"],["Ерлан","120","100","85","80"],["Дана","70","95","90","110"]],st:[
+ {sel:"F2:F4",menu:"Вставка → Спарклайны → График"},
+ {spark:{F2:[90,110,120,150],F3:[120,100,85,80],F4:[70,95,90,110]},cap:"Сразу видно: у Асель рост, у Ерлана спад",w:2000}]}},
+{c:"chart",g:"visual",t:"Подписи и название диаграммы",k:"подписи данных название диаграммы легенда оси элементы диаграммы плюс",d:"Подписи показывают точные значения прямо на столбцах.",s:["Щёлкните по диаграмме → кнопка «+» справа.","Отметьте «Название диаграммы» и «Подписи данных».","Двойной щелчок по названию — изменить текст."],demo:{c:["Менеджер","Продажи","","","","",""],r:[["Асель","225"],["Жанна","180"],["Ерлан","150"]],n:9,st:[
+ {chart:{t:"Диаграмма",d:[["Асель",225],["Жанна",180],["Ерлан",150]]},cap:"Нажимаем «+» у диаграммы"},
+ {dlg:{t:"Элементы диаграммы",o:["☑ Оси","☑ Название диаграммы","☑ Подписи данных","☐ Легенда"],p:"☑ Подписи данных"}},
+ {chart:{t:"Продажи за ноябрь, тыс. ₸",d:[["Асель",225],["Жанна",180],["Ерлан",150]]},cap:"Понятное название и значения на столбцах",w:1800}]}}
+];
+
+D.push(...NEW);{const ord=CATS.map(c=>c[0]);D.sort((a,b)=>ord.indexOf(a.c)-ord.indexOf(b.c))}
+const HK=[
+["Основные: файл и правка",[
+["Ctrl + N","Создать новую книгу","Где угодно в Excel. Открывает пустой файл — удобно, чтобы быстро набросать расчёт, не заходя в меню «Файл»."],
+["Ctrl + O","Открыть файл","Открывает список последних файлов и проводник. Используйте, когда нужно открыть другой отчёт, не сворачивая текущий."],
+["Ctrl + S","Сохранить","Нажимайте после каждого важного изменения — особенно перед сортировкой или удалением строк. Привычка спасает от потери данных."],
+["F12","Сохранить как","Сохранить копию под другим именем или в другом формате: PDF, CSV, книга с макросами (.xlsm)."],
+["Ctrl + W","Закрыть текущую книгу","Закрывает файл, но оставляет Excel открытым. Если есть несохранённые изменения, Excel спросит."],
+["Alt + F4","Закрыть Excel","Закрывает окно программы целиком."],
+["Ctrl + P","Печать и предпросмотр","Открывает предпросмотр: сразу видно, сколько листов уйдёт на печать. Там же «Вписать лист на одну страницу»."],
+["Ctrl + Z","Отменить действие","Можно нажимать несколько раз подряд. Не работает после запуска макроса и не отменяет сохранение."],
+["Ctrl + Y","Повторить действие","Возвращает то, что отменили через Ctrl + Z. Если ничего не отменяли — повторяет последнее действие (например, заливку цветом на другой ячейке)."],
+["F4","Повторить последнее действие","Когда вы не в режиме ввода формулы: покрасили одну ячейку — встаньте на другую и нажмите F4, она покрасится так же. Работает со вставкой строк, границами, форматами."],
+["Ctrl + C","Копировать","Вокруг ячеек появится «бегущая» рамка. Esc снимает её."],
+["Ctrl + X","Вырезать","Переносит данные. Формулы, ссылающиеся на перенесённые ячейки, автоматически обновятся."],
+["Ctrl + V","Вставить","Вставляет всё: значения, формулы, форматы. Если нужны только значения — Ctrl + Alt + V."],
+["Ctrl + Alt + V","Специальная вставка","Открывает окно выбора: только значения, только форматы, транспонировать, сложить/умножить при вставке. В окне можно нажать букву: З — значения (V в английском)."],
+["Ctrl + F","Найти","Поиск по листу. В «Параметрах» можно искать по всей книге, в формулах или значениях, с учётом регистра."],
+["Ctrl + H","Найти и заменить","Массовая замена: «Алма-Ата» на «Алматы», точку на запятую в числах и т. п. Символ * в поиске означает «любые символы»."],
+["Shift + F4","Найти следующее","Повторяет последний поиск без открытия окна — удобно, чтобы пройтись по всем совпадениям."],
+["Delete","Очистить содержимое","Удаляет значения и формулы, но оставляет формат (цвет, рамки). Чтобы убрать и формат: «Главная» → «Очистить» → «Очистить всё»."],
+["Esc","Отменить ввод","Если начали печатать в ячейке и передумали — Esc вернёт прежнее значение. Также закрывает окна и снимает рамку копирования."],
+["F1","Справка Excel","Открывает справку. Удобно нажать, находясь в окне функции, — откроется её описание."]]],
+["Перемещение по листу",[
+["Стрелки","На одну ячейку","Основная навигация. Если стрелки двигают весь лист, а не ячейку, — включён Scroll Lock, нажмите его ещё раз."],
+["Ctrl + стрелка","К краю блока данных","Мгновенно перейти в конец столбца или строки с данными. Если на пути пустая ячейка — остановится перед ней. Лучший способ проверить, где заканчивается таблица."],
+["Home","В начало строки","Переходит в столбец A текущей строки."],
+["Ctrl + Home","В ячейку A1","Быстро вернуться в начало листа (или в первую незакреплённую ячейку, если закреплены области)."],
+["Ctrl + End","В последнюю заполненную ячейку","Переходит в правый нижний угол используемого диапазона. Если улетает далеко за таблицу — там остались лишние форматы, удалите пустые строки и сохраните файл."],
+["Page Down / Page Up","На экран вниз / вверх","Листать длинную таблицу экранами."],
+["Alt + Page Down / Page Up","На экран вправо / влево","Листать широкую таблицу по горизонтали."],
+["Ctrl + Page Down / Page Up","Следующий / предыдущий лист","Переключение листов без мыши. Удобно, когда в книге листы по месяцам."],
+["Tab / Shift + Tab","Вправо / влево","При вводе данных строкой: Tab — к следующему полю. После Enter Excel вернётся в начало строки, с которой начинали."],
+["Enter / Shift + Enter","Вниз / вверх","Подтвердить ввод и перейти ниже (выше). Внутри выделенного диапазона ходит только по нему."],
+["Ctrl + G или F5","Перейти к ячейке","Введите адрес (например, D500) или имя диапазона. Кнопка «Выделить» открывает выбор пустых ячеек, формул, констант."],
+["Ctrl + Backspace","Показать активную ячейку","Если прокрутили далеко и потеряли курсор — вернёт экран к нему."],
+["Ctrl + колесо мыши","Масштаб","Увеличить или уменьшить масштаб листа. Также Ctrl + Alt + «=» / «−»."],
+["Scroll Lock","Прокрутка без смены ячейки","Стрелки двигают экран, а не курсор. Если включили случайно — нажмите ещё раз (на ноутбуке может быть Fn + клавиша)."]]],
+["Выделение",[
+["Ctrl + A","Выделить таблицу / весь лист","Внутри таблицы — выделяет её целиком, второй нажатие — весь лист. В формуле после имени функции открывает окно аргументов."],
+["Shift + стрелка","Расширить выделение на ячейку","Выделение «по одной» без мыши."],
+["Ctrl + Shift + стрелка","Выделить до края данных","Самый быстрый способ выделить весь столбец таблицы на тысячи строк, не протаскивая мышью."],
+["Shift + Space (пробел)","Выделить строку","Затем Ctrl + «+» вставит строку, Ctrl + «−» удалит."],
+["Ctrl + Space (пробел)","Выделить столбец","Удобно, чтобы сразу задать формат всему столбцу или удалить его."],
+["Ctrl + Shift + End","Выделить до конца данных","От текущей ячейки до последней используемой — например, всё ниже заголовка."],
+["Ctrl + Shift + Home","Выделить до начала листа","От текущей ячейки до A1."],
+["Ctrl + Shift + * (8)","Выделить текущую область","Выделяет блок данных вокруг активной ячейки до пустых строк и столбцов."],
+["F8","Режим расширения","После F8 стрелки расширяют выделение без удержания Shift. Ещё раз F8 — выключить. Если выделение «залипло» — проверьте, не включён ли этот режим."],
+["Shift + F8","Добавить к выделению","Позволяет выделить несколько несмежных диапазонов клавиатурой (как Ctrl + клик мышью)."],
+["Ctrl + клик","Несмежные ячейки","Выделить ячейки в разных местах, чтобы, например, покрасить их одинаково."],
+["Alt + ; (Ж)","Только видимые ячейки","После фильтра или скрытия строк: выделить видимое и копировать без скрытых строк."],
+["Ctrl + [ (Х)","Влияющие ячейки","Встаньте в формулу и нажмите — выделятся ячейки, из которых она считается. Помогает разобраться в чужом файле."],
+["Ctrl + ] (Ъ)","Зависимые ячейки","Выделяет формулы, которые ссылаются на текущую ячейку. Полезно перед удалением данных."]]],
+["Ввод и редактирование",[
+["F2","Редактировать ячейку","Открывает ячейку для правки, курсор в конце текста. В формуле F2 переключает режимы «Ввод/Правка», чтобы стрелки двигали курсор внутри формулы."],
+["Alt + Enter","Новая строка внутри ячейки","Адреса, ФИО с должностью, перечни в одной ячейке. Высота строки подстроится сама."],
+["Ctrl + Enter","Ввести во все выделенные ячейки","Выделите диапазон, наберите значение или формулу, нажмите Ctrl + Enter — оно попадёт во все ячейки сразу. Ссылки в формулах сдвинутся как при протягивании."],
+["Ctrl + D","Заполнить вниз","Копирует верхнюю ячейку выделения во все ниже. Быстрее, чем тянуть мышью."],
+["Ctrl + R","Заполнить вправо","Копирует левую ячейку выделения вправо."],
+["Ctrl + E","Мгновенное заполнение","Напишите один пример (например, имя из ФИО), встаньте ниже и нажмите — Excel заполнит по образцу."],
+["Ctrl + ; (Ж)","Вставить сегодняшнюю дату","Дата не будет меняться — в отличие от формулы СЕГОДНЯ()."],
+["Ctrl + Shift + ; (Ж)","Вставить текущее время","Время фиксируется. Удобно для журналов и отметок."],
+["Ctrl + ' (Э)","Копировать формулу сверху","Вставляет в текущую ячейку точную копию формулы из ячейки выше (ссылки не сдвигаются)."],
+["Alt + ↓","Список значений столбца","В пустой ячейке под данными показывает список уже введённых значений — выбирайте вместо повторного набора. На ячейке с выпадающим списком — открывает его."],
+["Ctrl + K","Вставить гиперссылку","Ссылка на сайт, файл, лист или email."],
+["Shift + F2","Примечание к ячейке","Добавить или изменить примечание (жёлтая заметка с красным уголком)."],
+["Ctrl + Shift + F2","Комментарий (Microsoft 365)","Комментарий с обсуждением: коллеги могут ответить в нём, упомянуть через @."],
+["Ctrl + «+»","Вставить строки, столбцы или ячейки","Если выделена строка целиком — сразу вставит строку. Иначе спросит, что именно вставить."],
+["Ctrl + «−»","Удалить строки, столбцы или ячейки","Аналогично: выделите строку (Shift + Space) и нажмите — строка удалится."],
+["Ctrl + 9","Скрыть строки","Данные не удаляются. Показать: Ctrl + Shift + 9."],
+["Ctrl + 0","Скрыть столбцы","Показать: выделите соседние столбцы → правая кнопка → «Показать»."],
+["Shift + Alt + →","Сгруппировать","Группирует выделенные строки или столбцы; слева или сверху появятся кнопки «−/+»."],
+["Shift + Alt + ←","Разгруппировать","Убирает группировку."],
+["Ctrl + 8","Показать/скрыть кнопки группировки","Если кнопки «+/−» мешают при печати или просмотре."],
+["F7","Проверка орфографии","Проверяет текст на листе (или в выделенных ячейках)."],
+["Ctrl + Shift + U","Развернуть строку формул","Для длинных формул: строка формул станет высокой, видно всю формулу."]]],
+["Форматирование",[
+["Ctrl + 1","Формат ячеек","Главное окно оформления: числа, даты, денежный формат, выравнивание, шрифт, границы, заливка, защита."],
+["Ctrl + B","Полужирный","Заголовки и итоги."],
+["Ctrl + I","Курсив",""],
+["Ctrl + U","Подчёркнутый",""],
+["Ctrl + 5","Зачёркнутый","Удобно отмечать выполненные пункты списка, не удаляя их."],
+["Ctrl + Shift + F","Окно «Шрифт»","Сразу открывает вкладку шрифта в формате ячеек."],
+["Ctrl + Shift + ~ (Ё)","Общий формат","Сбросить формат числа (если вместо числа видна дата или наоборот)."],
+["Ctrl + Shift + 1 (!)","Число с разделителями","Формат 1 234,00 — для сумм."],
+["Ctrl + Shift + 4 ($)","Денежный формат","Добавляет символ валюты, установленной в Windows (обычно ₸ или р.)."],
+["Ctrl + Shift + 5 (%)","Процентный формат","0,15 превращается в 15%. Сначала посчитайте долю, потом нажмите."],
+["Ctrl + Shift + 3 (#)","Формат даты","Вид ДД.МММ.ГГ. Если вместо даты показывается число вроде 46360 — нажмите."],
+["Ctrl + Shift + 2 (@)","Формат времени","Часы и минуты."],
+["Ctrl + Shift + 6 (^)","Экспоненциальный формат","Для очень больших или маленьких чисел (1,23E+06)."],
+["Ctrl + Shift + 7 (&)","Внешняя граница","Обводит выделенный диапазон рамкой."],
+["Ctrl + Shift + − (_)","Убрать границы","Снимает все рамки с выделения."],
+["Alt → H → H","Цвет заливки","Клавиши нажимаются по очереди, не вместе. Буквы указаны для английского Excel; в русском нажмите Alt и смотрите, какие буквы появятся на ленте."],
+["Alt → H → E → F","Очистить форматы","Убрать оформление, оставив значения. Буквы — для английского Excel, в русском смотрите подсказки на ленте после Alt."],
+["Alt → H → A → C","Выровнять по центру","Последовательности Alt зависят от языка Excel: ориентируйтесь на буквы, которые появляются на ленте после нажатия Alt."]]],
+["Формулы и расчёты",[
+["=","Начать формулу","Любая формула начинается со знака «=». Можно также «+»."],
+["Alt + =","Автосумма","Встаньте под столбцом чисел или справа от строки — Excel сам подставит СУММ с нужным диапазоном."],
+["F4 (в формуле)","Закрепить ссылку $","Курсор на ссылке → F4: A1 → $A$1 → A$1 → $A1. Нужно, чтобы ссылка не сдвигалась при протягивании."],
+["Shift + F3","Мастер функций","Окно поиска функции с описанием аргументов. Удобно, если не помните название."],
+["Ctrl + A (после имени функции)","Окно аргументов функции","Напишите =ВПР( и нажмите Ctrl + A — откроется окно с полями для каждого аргумента и подсказками."],
+["Tab (при вводе функции)","Автозавершение функции","Начните писать =СУММЕ… — выберите функцию из списка стрелками и нажмите Tab."],
+["F3","Вставить имя","Список именованных диапазонов, чтобы вставить в формулу."],
+["Ctrl + F3","Диспетчер имён","Создать, изменить, удалить имена ячеек и диапазонов."],
+["Ctrl + Shift + F3","Создать имена из выделенного","Выделите таблицу с заголовками — Excel создаст имена для столбцов по заголовкам."],
+["F9","Пересчитать книгу","Если включён ручной пересчёт. В строке формул: выделите часть формулы и нажмите F9 — увидите её результат (потом Esc, чтобы не заменить формулу)."],
+["Shift + F9","Пересчитать текущий лист",""],
+["Ctrl + Alt + F9","Полный пересчёт","Если формулы «зависли» и показывают старые значения."],
+["Ctrl + ` (Ё)","Показать формулы","Клавиша Ё. Показывает формулы вместо результатов — удобно для проверки. Повторное нажатие возвращает обычный вид."],
+["Ctrl + Shift + Enter","Формула массива (старые версии)","В Excel 2019 и раньше — для формул массива (появятся фигурные скобки {}). В Microsoft 365 не нужно: формулы «разливаются» сами."],
+["Esc (в формуле)","Отменить правку формулы","Вернуть формулу, как была, если запутались."]]],
+["Данные, таблицы и диаграммы",[
+["Ctrl + T (или Ctrl + L)","Создать умную таблицу","Таблица сама растёт при добавлении строк, формулы протягиваются, сводные и диаграммы обновляются по новым данным."],
+["Ctrl + Shift + L","Включить/выключить фильтр","Встаньте в таблицу и нажмите — в заголовках появятся кнопки фильтра."],
+["Alt + ↓ (на заголовке с фильтром)","Открыть меню фильтра","Фильтрация без мыши: стрелками выберите значения, пробелом — галочки, Enter — применить."],
+["Alt + F1","Диаграмма на этом листе","Выделите данные с заголовками и нажмите — появится гистограмма."],
+["F11","Диаграмма на новом листе","Создаёт отдельный лист-диаграмму."],
+["Alt → N → V","Сводная таблица","Последовательность для вставки сводной в английском Excel. В русском — нажмите Alt и смотрите буквы на ленте."],
+["Alt + F5","Обновить сводную или запрос","Встаньте в сводную таблицу и нажмите после изменения исходных данных."],
+["Ctrl + Alt + F5","Обновить всё в книге","Все сводные, запросы Power Query и подключения сразу."],
+["Alt + F12","Редактор Power Query","Открывает редактор запросов (Microsoft 365) — для загрузки и очистки данных из файлов и баз."],
+["Alt + F8","Список макросов","Запустить, изменить или удалить макрос."],
+["Alt + F11","Редактор VBA","Для написания макросов."]]],
+["Листы, окна и лента",[
+["Shift + F11","Вставить новый лист","Новый лист появится перед текущим."],
+["Ctrl + Shift + Page Down","Выделить несколько листов","Сгруппированные листы меняются одновременно — удобно для одинакового оформления. Не забудьте снять группировку: щёлкните по любому другому листу."],
+["Ctrl + F1","Свернуть/развернуть ленту","Больше места для таблицы на маленьком экране."],
+["Ctrl + Shift + F1","Полноэкранный режим","Скрывает ленту и заголовки, оставляет только лист. Повторное нажатие — вернуть."],
+["Ctrl + Tab или Ctrl + F6","Следующее окно книги","Переключение между открытыми файлами Excel."],
+["F6","Переключение областей","Между листом, лентой, строкой состояния и закреплёнными областями."],
+["Alt или F10","Подсказки клавиш на ленте","Нажмите Alt — на ленте появятся буквы. Нажимайте их по очереди, чтобы выбрать вкладку и команду без мыши."],
+["Alt + Q","Поиск команды («Что вы хотите сделать?»)","Наберите словами, например «объединить» или «закрепить», — Excel покажет нужную команду."],
+["Alt + F","Меню «Файл»","Сохранение, печать, сведения о книге, защита паролем."],
+["Shift + F10","Контекстное меню","То же, что правая кнопка мыши."],
+["Alt + Пробел","Меню окна","Свернуть, развернуть, переместить окно Excel."]]]
+];
+const HKF=[];HK.forEach(([g,list])=>list.forEach(([k,w,h])=>HKF.push({g,k,w,h,hs:null})));
+const TAG={"Сложить числа":"sum","Сумма по условию":"sum group person","Сумма по нескольким":"sum group person date","Посчитать количество":"count","Количество по условию":"count person","Количество по нескольким":"count","Среднее":"sum","Наибольшее":"sort","Посчитать процент":"percent","Определить место":"sort person","Цена ×":"sum","Условие ЕСЛИ":"cond","Несколько условий":"cond","Условия И":"cond","Скрыть ошибку":"error","Что означают":"error","ВПР":"other person","ПРОСМОТРX":"other person","ИНДЕКС":"other","Объединить текст":"text","Взять часть":"text","Убрать лишние":"text","Заглавные":"text","Заменить внутри":"text","Узнать количество":"text count","Разделить текст":"text","Мгновенное":"text","Записать число":"text date","Числа сохранены":"text error","Сегодняшняя":"date","Посчитать возраст":"date","Посчитать рабочие":"date count","Прибавить к дате":"date","Последний день":"date","Вытащить из даты":"date","Сортировка":"sort","Поставить фильтр":"only person","Удалить дубликаты":"dup","Сводная":"group sum person","Выпадающий":"list","Список уникальных":"dup group","Функция ФИЛЬТР":"only other person","Умная таблица":"visual","Построить диаграмму":"visual","Вставить только":"other","Поменять строки":"other","Удалить пустые":"dup","Закрепить":"lock","Условное":"visual","Подсветить":"dup visual","Подготовить к печати":"print","Найти и заменить":"text"};
+D.forEach(x=>{if(!x.g)for(const k in TAG)if(x.t.startsWith(k)){x.g=TAG[k];break}});
+const DEMO={
+"Сложить числа":{c:["Товар","Сумма, ₸"],r:[["Чай","12 500"],["Кофе","18 000"],["Сахар","4 300"],["Печенье","7 200"],["Молоко","9 000"]],st:[
+ {cap:"Нужно сложить все суммы в столбце B"},
+ {go:"A7",t:"Итого",v:"Итого",w:500},
+ {go:"B7",cap:"Встаём в ячейку под суммами и пишем формулу"},
+ {t:"=SUM(B2:B6)",hl:"B2:B6",cap:"В скобках — диапазон, который складываем: от B2 до B6"},
+ {enter:1,v:"51 000",cap:"Нажимаем Enter — сумма готова"},
+ {key:"Alt + =",cap:"Ещё быстрее: встаньте под числами и нажмите Alt + = — формула появится сама",w:1800}]},
+"Сумма по условию":{c:["Город","Менеджер","Сумма","","Город","Итого"],r:[["Алматы","Асель","120 000","","Алматы",""],["Астана","Ерлан","80 000"],["Алматы","Данияр","95 000"],["Шымкент","Асель","60 000"],["Алматы","Ерлан","45 000"],["Астана","Данияр","70 000"]],st:[
+ {cap:"Хотим узнать сумму продаж только по городу из ячейки E2"},
+ {go:"F2"},
+ {t:"=SUMIF(A2:A7,E2,C2:C7)",hl:"A2:A7",cap:"Где ищем город → какой город → что складываем"},
+ {enter:1,v:"260 000"},
+ {mark:["A2","A4","A6","C2","C4","C6"],cap:"Сложились только строки, где город — Алматы"},
+ {unmark:1,go:"E2",t:"Астана",v:"Астана",cap:"Меняем город в E2…"},
+ {set:{F2:"150 000"},go:"F2",cap:"…и итог пересчитывается сам",w:1600}]},
+"Количество по условию":{c:["Сотрудник","Обучение","","Прошли"],r:[["Асель","Да"],["Ерлан","Нет"],["Данияр","Да"],["Айгерим","Да"],["Тимур","Нет"],["Жанна","Да"]],st:[
+ {cap:"Сколько сотрудников прошли обучение?"},
+ {go:"D2"},
+ {t:"=COUNTIF(B2:B7,\"Да\")",hl:"B2:B7",cap:"Диапазон, затем условие в кавычках"},
+ {enter:1,v:"4"},
+ {mark:["B2","B4","B5","B7"],cap:"Посчитаны 4 ячейки со словом «Да»",w:1600}]},
+"Посчитать процент":{c:["Менеджер","План","Факт","Выполнение"],r:[["Асель","100 000","112 000"],["Ерлан","90 000","72 000"],["Данияр","120 000","120 000"],["Айгерим","80 000","92 000"]],st:[
+ {cap:"Считаем процент выполнения плана: факт делим на план"},
+ {go:"D2",t:"=C2/B2",hl:"B2:C2"},
+ {enter:1,v:"1,12"},
+ {fill:"D3:D5",v:["0,8","1","1,15"],cap:"Протягиваем формулу вниз за маленький квадратик в углу ячейки"},
+ {sel:"D2:D5",key:"Ctrl + Shift + %",cap:"Выделяем и включаем процентный формат"},
+ {set:{D2:"112%",D3:"80%",D4:"100%",D5:"115%"},cap:"Готово: видно, кто перевыполнил план",w:1600}]},
+"Условие ЕСЛИ":{c:["Ученик","Балл","Итог"],r:[["Алия","78"],["Берик","45"],["Дана","91"],["Санжар","50"],["Мирас","32"]],st:[
+ {cap:"Если балл 50 и выше — «Сдал», иначе — «Не сдал»"},
+ {go:"C2",t:"=IF(B2>=50,\"Сдал\",\"Не сдал\")",cap:"Условие → что если да → что если нет"},
+ {enter:1,v:"Сдал"},
+ {fill:"C3:C6",v:["Не сдал","Сдал","Сдал","Не сдал"],cap:"Протягиваем вниз — Excel проверил каждого"},
+ {mark:["C3","C6"],w:1500}]},
+"ВПР":{c:["Код","Товар","Цена","","Код","Цена"],r:[["101","Чай","1 200","","103"],["102","Кофе","3 500","","101"],["103","Сахар","600","","105"],["104","Мука","900"],["105","Рис","1 100"]],st:[
+ {cap:"Слева — прайс. Справа нужно подставить цены по кодам"},
+ {go:"F2"},
+ {t:"=VLOOKUP(E2,$A$2:$C$6,3,FALSE)",hl:"A2:C6",cap:"Что ищем (E2) → где ищем (прайс) → 3-й столбец (цена) → ЛОЖЬ = точное совпадение"},
+ {enter:1,v:"600",cap:"Код 103 — это сахар, цена 600"},
+ {fill:"F3:F4",v:["1 200","1 100"],cap:"Протягиваем вниз — цены подтянулись. $ не даёт прайсу «уехать»",w:1600}]},
+"Объединить текст":{c:["Имя","Фамилия","ФИО"],r:[["Асель","Ахметова"],["Ерлан","Сапаров"],["Дана","Ким"],["Тимур","Омаров"]],st:[
+ {cap:"Соединяем имя и фамилию в одну ячейку"},
+ {go:"C2",t:"=A2&\" \"&B2",cap:"Знак & склеивает текст, \" \" — пробел между словами"},
+ {enter:1,v:"Асель Ахметова"},
+ {fill:"C3:C5",v:["Ерлан Сапаров","Дана Ким","Тимур Омаров"],w:1500}]},
+"Удалить дубликаты":{c:["Клиент","Город"],r:[["Асель","Алматы"],["Ерлан","Астана"],["Асель","Алматы"],["Дана","Шымкент"],["Ерлан","Астана"],["Тимур","Алматы"]],st:[
+ {mark:["A4","B4","A6","B6"],cap:"В списке есть повторяющиеся строки"},
+ {unmark:1,sel:"A1:B7",cap:"Выделяем таблицу"},
+ {menu:"Данные → Удалить дубликаты",cap:"Вкладка «Данные» → «Удалить дубликаты»"},
+ {cap:"Отмечаем столбцы для сравнения и нажимаем OK"},
+ {rows:[["Асель","Алматы"],["Ерлан","Астана"],["Дана","Шымкент"],["Тимур","Алматы"]],sel:"A1:B5",cap:"Удалено 2 повтора — осталось 4 уникальные строки",w:1600}]},
+"Сортировка":{c:["Менеджер","Продажи"],r:[["Ерлан","80 000"],["Асель","120 000"],["Дана","45 000"],["Тимур","95 000"],["Жанна","60 000"]],st:[
+ {go:"B3",cap:"Встаём в любую ячейку таблицы"},
+ {menu:"Данные → Сортировка",cap:"Вкладка «Данные» → «Сортировка»"},
+ {cap:"Сортировать по: «Продажи», порядок: «По убыванию» → OK"},
+ {rows:[["Асель","120 000"],["Тимур","95 000"],["Ерлан","80 000"],["Жанна","60 000"],["Дана","45 000"]],sel:"A1:B6",cap:"Таблица упорядочена: сверху — самые большие продажи",w:1600}]},
+"Поставить фильтр":{c:["Менеджер","Город","Сумма"],r:[["Асель","Алматы","120 000"],["Ерлан","Астана","80 000"],["Дана","Алматы","95 000"],["Тимур","Шымкент","60 000"],["Жанна","Алматы","45 000"]],st:[
+ {go:"A1",cap:"Встаём в таблицу"},
+ {key:"Ctrl + Shift + L",arrows:1,cap:"В заголовках появились кнопки фильтра"},
+ {dd:"B1",o:["Алматы","Астана","Шымкент"],p:"Алматы",keep:1,cap:"Нажимаем стрелку у «Город» и оставляем только «Алматы»"},
+ {hide:[3,5],cap:"Видны только строки с городом Алматы. Остальные скрыты, а не удалены",w:1800}]},
+"Таблица продаж одного":{c:["Дата","Сотрудник","Сумма","","Сотрудник:","Асель",""],r:[["02.11","Асель","120 000"],["03.11","Ерлан","80 000"],["05.11","Асель","45 000"],["08.11","Данияр","95 000"],["12.11","Асель","60 000"],["15.11","Ерлан","70 000"],["","","","","Итого:"]],n:9,st:[
+ {cap:"Слева — общая таблица продаж. В F1 — имя нужного сотрудника"},
+ {go:"E3",t:"=FILTER(A2:C7,B2:B7=F1,\"Нет продаж\")",hl:"A2:C7",cap:"Что берём → условие: сотрудник = F1 → что показать, если пусто"},
+ {enter:1,v:"02.11"},
+ {spill:"E3",v:[["02.11","Асель","120 000"],["05.11","Асель","45 000"],["12.11","Асель","60 000"]],cap:"Все продажи Асель появились сами"},
+ {go:"F8",t:"=SUMIF(B2:B7,F1,C2:C7)",hl:"B2:B7",cap:"Добавим итог по этому сотруднику"},
+ {enter:1,v:"225 000"},
+ {go:"F1",t:"Ерлан",v:"Ерлан",cap:"Меняем имя в F1…"},
+ {spill:"E3",v:[["03.11","Ерлан","80 000"],["15.11","Ерлан","70 000"],["","",""]],set:{F8:"150 000"},cap:"…и таблица с итогом обновились. Если общая таблица на другом листе — пишите Продажи!A2:C1000",w:2200}]},
+"Итоги продаж по каждому":{c:["Сотрудник","Сумма","","Сотрудник","Итого"],r:[["Асель","120 000"],["Ерлан","80 000"],["Асель","45 000"],["Данияр","95 000"],["Асель","60 000"],["Ерлан","70 000"]],st:[
+ {cap:"Нужен итог продаж по каждому сотруднику"},
+ {go:"D2",t:"=UNIQUE(A2:A7)",hl:"A2:A7",cap:"Сначала список сотрудников без повторов"},
+ {enter:1,v:"Асель"},
+ {spill:"D2",v:[["Асель"],["Ерлан"],["Данияр"]]},
+ {go:"E2",t:"=SUMIF($A$2:$A$7,D2,$B$2:$B$7)",hl:"A2:B7",cap:"Сумма по условию для каждого имени"},
+ {enter:1,v:"225 000"},
+ {fill:"E3:E4",v:["150 000","95 000"],cap:"Готово. Ещё быстрее — сводная таблица",w:1600}]},
+"Сравнить два списка":{c:["Список 1","Список 2","Есть во 2-м?"],r:[["Асель","Ерлан"],["Ерлан","Жанна"],["Дана","Асель"],["Тимур","Мирас"],["Жанна",""]],st:[
+ {cap:"Проверим, кто из списка 1 есть в списке 2"},
+ {go:"C2",t:"=IF(COUNTIF($B$2:$B$6,A2)>0,\"Есть\",\"Нет\")",hl:"B2:B6",cap:"СЧЁТЕСЛИ ищет имя во 2-м списке, ЕСЛИ пишет ответ"},
+ {enter:1,v:"Есть"},
+ {fill:"C3:C6",v:["Есть","Нет","Нет","Есть"]},
+ {mark:["C4","C5"],cap:"Дана и Тимур во втором списке отсутствуют",w:1600}]},
+"Посчитать возраст":{c:["Сотрудник","Дата рождения","Возраст"],r:[["Асель","15.03.1995"],["Ерлан","20.12.1988"],["Дана","01.06.2000"],["Тимур","04.12.1990"]],st:[
+ {cap:"Считаем полный возраст на сегодня"},
+ {go:"C2",t:"=DATEDIF(B2,TODAY(),\"y\")",cap:"\"y\" — полные годы. Для месяцев — \"m\""},
+ {enter:1,v:"31"},
+ {fill:"C3:C5",v:["37","26","36"],cap:"Возраст на дату создания примера — 04.12.2026",w:1600}]},
+"Абсолютная ссылка":{c:["Товар","Цена, $","Цена, ₸","","Курс $:","520"],r:[["Ноутбук","800"],["Монитор","250"],["Мышь","20"],["Клавиатура","45"]],st:[
+ {cap:"Переводим цены в тенге по курсу из ячейки F1"},
+ {go:"C2",t:"=B2*F1",hl:"F1"},
+ {key:"F4",fx:"=B2*$F$1",cap:"Нажимаем F4 — появляются $: ссылка на курс закреплена"},
+ {enter:1,v:"416 000"},
+ {fill:"C3:C5",v:["130 000","10 400","23 400"],cap:"При протягивании курс не «уезжает» — всё посчитано верно",w:1600}]},
+"Выпадающий список":{c:["Сотрудник","Прошёл обучение"],r:[["Асель",""],["Ерлан",""],["Дана",""]],st:[
+ {sel:"B2:B4",cap:"Выделяем ячейки для списка"},
+ {menu:"Данные → Проверка данных",cap:"Вкладка «Данные» → «Проверка данных»"},
+ {cap:"Тип данных: «Список», источник: Да;Нет → OK"},
+ {go:"B2",dd:"B2",o:["Да","Нет"],p:"Да",cap:"Теперь значение выбирается из списка"},
+ {go:"B3",dd:"B3",o:["Да","Нет"],p:"Нет"},
+ {go:"B4",dd:"B4",o:["Да","Нет"],p:"Да",cap:"Ошибиться при вводе больше нельзя",w:1500}]},
+"Подсветить повторяющиеся":{c:["Номер заказа"],r:[["1045"],["1046"],["1047"],["1045"],["1048"],["1046"]],st:[
+ {sel:"A2:A7",cap:"Выделяем столбец"},
+ {menu:"Главная → Условное форматирование → Повторяющиеся значения"},
+ {cap:"Выбираем цвет и нажимаем OK"},
+ {mark:["A2","A3","A5","A7"],cap:"Повторы подсвечены — ничего не удалено",w:1600}]},
+"Мгновенное заполнение":{c:["ФИО","Имя"],r:[["Ахметова Асель Нурлановна"],["Сапаров Ерлан Маратович"],["Ким Дана Сергеевна"],["Омаров Тимур Аскарович"]],st:[
+ {cap:"Нужно вытащить из ФИО только имя"},
+ {go:"B2",t:"Асель",v:"Асель",cap:"Пишем первый пример вручную"},
+ {go:"B3",key:"Ctrl + E",cap:"Встаём ниже и нажимаем Ctrl + E"},
+ {fill:"B3:B5",v:["Ерлан","Дана","Тимур"],cap:"Excel понял закономерность и заполнил остальное сам",w:1600}]},
+"Скрыть ошибку":{c:["Менеджер","Продажи","Сделки","Средний чек"],r:[["Асель","120 000","4"],["Ерлан","0","0"],["Дана","95 000","5"]],st:[
+ {go:"D2",t:"=B2/C2"},
+ {enter:1,v:"30 000"},
+ {fill:"D3:D4",v:["#ДЕЛ/0!","19 000"]},
+ {mark:["D3"],cap:"Деление на ноль даёт ошибку #ДЕЛ/0!"},
+ {unmark:1,go:"D2",t:"=IFERROR(B2/C2,0)",cap:"Оборачиваем формулу в ЕСЛИОШИБКА: при ошибке будет 0"},
+ {enter:1,v:"30 000"},
+ {fill:"D3:D4",v:["0","19 000"],cap:"Ошибки больше нет",w:1500}]},
+"Сводная таблица":{c:["Менеджер","Город","Сумма","","",""],r:[["Асель","Алматы","120 000"],["Ерлан","Астана","80 000"],["Асель","Шымкент","60 000"],["Данияр","Алматы","95 000"],["Ерлан","Астана","70 000"],["Асель","Алматы","45 000"]],st:[
+ {go:"A2",cap:"Встаём в таблицу"},
+ {menu:"Вставка → Сводная таблица",cap:"Вкладка «Вставка» → «Сводная таблица» → OK"},
+ {cap:"Перетаскиваем «Менеджер» в «Строки», «Сумма» — в «Значения»"},
+ {spill:"E1",v:[["Названия строк","Сумма по полю"],["Асель","225 000"],["Данияр","95 000"],["Ерлан","150 000"],["Общий итог","470 000"]],cap:"Готов отчёт по каждому менеджеру — без единой формулы",w:1800}]}
+};
+
+Object.assign(DEMO,{
+"Продажи сотрудника за определённый":{c:["Дата","Сотрудник","Сумма","","Сотрудник:","Асель"],r:[["28.10.2026","Асель","50 000"],["02.11.2026","Асель","120 000"],["05.11.2026","Ерлан","80 000"],["12.11.2026","Асель","60 000"],["01.12.2026","Асель","40 000"],["","","","","Ноябрь:"]],st:[
+ {cap:"Нужны продажи Асель только за ноябрь"},
+ {go:"F7",t:"=SUMIFS(C2:C6,B2:B6,F1,A2:A6,\">=\"&DATE(2026,11,1),A2:A6,\"<\"&DATE(2026,12,1))",hl:"A2:C6",cap:"Что складываем → сотрудник = F1 → дата с 1 ноября → дата до 1 декабря"},
+ {enter:1,v:"180 000"},
+ {mark:["A3","C3","A5","C5"],cap:"Учтены только ноябрьские продажи Асель. Октябрь и декабрь не попали",w:1800}]},
+"Лучшие продавцы":{c:["Менеджер","Продажи","","Место","Сумма"],r:[["Асель","225 000","","1"],["Ерлан","150 000","","2"],["Данияр","95 000","","3"],["Жанна","180 000"],["Тимур","60 000"],["Мирас","130 000"]],st:[
+ {cap:"Найдём три самые большие продажи"},
+ {go:"E2",t:"=LARGE($B$2:$B$7,D2)",hl:"B2:B7",cap:"НАИБОЛЬШИЙ(диапазон; место): какое по величине значение нужно"},
+ {enter:1,v:"225 000"},
+ {fill:"E3:E4",v:["180 000","150 000"]},
+ {mark:["B2","B5","B3"],cap:"Лучшие: Асель, Жанна, Ерлан. Для топ-5 протяните до 5-го места",w:1700}]},
+"Скопировать только отфильтрованные":{c:["Менеджер","Город","Сумма"],r:[["Асель","Алматы","120 000"],["Ерлан","Астана","80 000"],["Дана","Алматы","95 000"],["Тимур","Шымкент","60 000"],["Жанна","Алматы","45 000"]],tabs:["Лист1","Лист2"],st:[
+ {arrows:1,hide:[3,5],cap:"Таблица отфильтрована: видна только Алматы"},
+ {sel:"A1:C6",cap:"Выделяем видимые строки"},
+ {key:"Alt + ;",cap:"Alt + ; — выделяем только видимые ячейки, без скрытых"},
+ {key:"Ctrl + C",cap:"Копируем"},
+ {tab:1,clear:1,go:"A1",cap:"Переходим на новый лист"},
+ {key:"Ctrl + V",hdr:["Менеджер","Город","Сумма"],rows:[["Асель","Алматы","120 000"],["Дана","Алматы","95 000"],["Жанна","Алматы","45 000"]],sel:"A1:C4",cap:"Вставились только нужные строки — без скрытых",w:1700}]},
+"Сумма по нескольким":{c:["Город","Товар","Сумма","","Итого"],r:[["Алматы","Чай","12 000"],["Алматы","Кофе","18 000"],["Астана","Чай","9 000"],["Алматы","Чай","7 000"],["Астана","Кофе","11 000"]],st:[
+ {cap:"Сколько продано чая в Алматы?"},
+ {go:"E2",t:"=SUMIFS(C2:C6,A2:A6,\"Алматы\",B2:B6,\"Чай\")",hl:"A2:C6",cap:"Сначала что складываем, потом пары «где ищем, что ищем»"},
+ {enter:1,v:"19 000"},
+ {mark:["A2","B2","C2","A5","B5","C5"],cap:"Сложились только строки, где Алматы И чай",w:1700}]},
+"Посчитать количество ячеек":{c:["Сотрудник","Телефон","","Заполнено"],r:[["Асель","8 701 111 2233"],["Ерлан",""],["Дана","8 777 222 3344"],["Тимур",""],["Жанна","8 705 333 4455"]],st:[
+ {cap:"Сколько сотрудников указали телефон?"},
+ {go:"D2",t:"=COUNTA(B2:B6)",hl:"B2:B6",cap:"СЧЁТЗ считает все непустые ячейки"},
+ {enter:1,v:"3"},
+ {mark:["B3","B5"],cap:"Пустые ячейки не посчитаны — у двоих телефона нет",w:1700}]},
+"Количество по нескольким":{c:["Город","Сумма","","Кол-во"],r:[["Алматы","6 000"],["Астана","8 000"],["Алматы","3 000"],["Алматы","9 500"],["Шымкент","7 000"]],st:[
+ {cap:"Сколько продаж в Алматы больше 5 000?"},
+ {go:"D2",t:"=COUNTIFS(A2:A6,\"Алматы\",B2:B6,\">5000\")",hl:"A2:B6",cap:"Пары «диапазон, условие» — все должны выполниться"},
+ {enter:1,v:"2"},
+ {mark:["A2","B2","A5","B5"],cap:"Подошли 2 строки. 3 000 в Алматы не подходит по сумме",w:1700}]},
+"Среднее значение":{c:["Месяц","Продажи"],r:[["Сентябрь","120 000"],["Октябрь","90 000"],["Ноябрь","150 000"],["Декабрь","100 000"]],st:[
+ {go:"A6",t:"Среднее",v:"Среднее",w:500,cap:"Посчитаем средние продажи в месяц"},
+ {go:"B6",t:"=AVERAGE(B2:B5)",hl:"B2:B5"},
+ {enter:1,v:"115 000",cap:"Сумма делится на количество месяцев: 460 000 / 4",w:1700}]},
+"Наибольшее и наименьшее":{c:["Менеджер","Продажи","","Макс","Мин"],r:[["Асель","225 000"],["Ерлан","150 000"],["Данияр","95 000"],["Жанна","180 000"],["Тимур","60 000"]],st:[
+ {go:"D2",t:"=MAX(B2:B6)",hl:"B2:B6",cap:"МАКС — самое большое значение"},
+ {enter:1,v:"225 000"},
+ {mark:["B2"]},
+ {unmark:1,go:"E2",t:"=MIN(B2:B6)",hl:"B2:B6",cap:"МИН — самое маленькое"},
+ {enter:1,v:"60 000"},
+ {mark:["B6"],w:1500}]},
+"Округлить число":{c:["Цена","2 знака","До целого"],r:[["1 234,567"],["89,4449"],["15,006"]],st:[
+ {go:"B2",t:"=ROUND(A2,2)",cap:"Второй аргумент — сколько знаков после запятой"},
+ {enter:1,v:"1 234,57"},
+ {fill:"B3:B4",v:["89,44","15,01"]},
+ {go:"C2",t:"=ROUND(A2,0)",cap:"0 — округлить до целого числа"},
+ {enter:1,v:"1 235"},
+ {fill:"C3:C4",v:["89","15"],w:1500}]},
+"Определить место":{c:["Менеджер","Продажи","Место"],r:[["Асель","225 000"],["Ерлан","150 000"],["Данияр","95 000"],["Жанна","180 000"],["Тимур","60 000"]],st:[
+ {go:"C2",t:"=RANK.EQ(B2,$B$2:$B$6,0)",hl:"B2:B6",cap:"Число → весь список (с $) → 0 = больше лучше"},
+ {enter:1,v:"1"},
+ {fill:"C3:C6",v:["3","4","2","5"],cap:"У каждого сотрудника своё место в рейтинге",w:1600}]},
+"Цена ×":{c:["Товар","Цена","Кол-во"],r:[["Чай","1 200","5"],["Кофе","3 500","2"],["Сахар","600","10"]],st:[
+ {cap:"Общая сумма заказа: цену умножить на количество и сложить"},
+ {go:"A6",t:"Итого",v:"Итого",w:400},
+ {go:"C6",t:"=SUMPRODUCT(B2:B4,C2:C4)",hl:"B2:C4",cap:"1 200×5 + 3 500×2 + 600×10 — одной формулой"},
+ {enter:1,v:"19 000",w:1700}]},
+"Несколько условий":{c:["Ученик","Балл","Оценка"],r:[["Алия","92"],["Берик","78"],["Дана","55"],["Санжар","40"]],st:[
+ {cap:"90+ → 5, 75+ → 4, 50+ → 3, остальные → 2"},
+ {go:"C2",t:"=IFS(B2>=90,\"5\",B2>=75,\"4\",B2>=50,\"3\",TRUE,\"2\")",cap:"Условия проверяются по порядку сверху вниз"},
+ {enter:1,v:"5"},
+ {fill:"C3:C5",v:["4","3","2"],w:1600}]},
+"Условия И":{c:["Сотрудник","Возраст","Медосмотр","Допуск"],r:[["Асель","25","Да"],["Ерлан","17","Да"],["Дана","30","Нет"],["Тимур","41","Да"]],st:[
+ {cap:"Допуск, только если 18+ И медосмотр пройден"},
+ {go:"D2",t:"=IF(AND(B2>=18,C2=\"Да\"),\"Допуск\",\"Нет\")",cap:"И(...) — оба условия должны быть верны"},
+ {enter:1,v:"Допуск"},
+ {fill:"D3:D5",v:["Нет","Нет","Допуск"]},
+ {mark:["B3","C4"],cap:"Ерлану нет 18, Дана не прошла медосмотр",w:1700}]},
+"Что означают":{c:["Формула","Результат","Причина"],cw:{A:210,C:300},r:[],n:6,st:[
+ {set:{A2:"=VLOOKUP(\"Мука\",A:B,2,FALSE)",B2:"#Н/Д"},mark:["B2"],cap:"#Н/Д — искомое значение не найдено"},
+ {set:{C2:"Нет такого значения в таблице"},w:600},
+ {set:{A3:"=B5/C5",B3:"#ДЕЛ/0!",C3:"Деление на ноль или пустую ячейку"},mark:["B3"],cap:"#ДЕЛ/0! — делим на ноль"},
+ {set:{A4:"=\"текст\"+5",B4:"#ЗНАЧ!",C4:"Вместо числа стоит текст"},mark:["B4"],cap:"#ЗНАЧ! — в расчёте участвует текст"},
+ {set:{A5:"=#ССЫЛКА!*2",B5:"#ССЫЛКА!",C5:"Ячейку, на которую ссылались, удалили"},mark:["B5"],cap:"#ССЫЛКА! — удалена ячейка из формулы. А ##### — просто узкий столбец",w:2000}]},
+"ПРОСМОТРX":{c:["Товар","Код","","Код","Товар"],r:[["Чай","101","","103"],["Кофе","102","","105"],["Сахар","103"],["Рис","105"]],st:[
+ {cap:"Код справа от товара — ВПР так не умеет, а ПРОСМОТРX умеет"},
+ {go:"E2",t:"=XLOOKUP(D2,$B$2:$B$5,$A$2:$A$5,\"Нет\")",hl:"B2:B5",cap:"Что ищем → где ищем → откуда берём ответ → если не найдено"},
+ {enter:1,v:"Сахар"},
+ {fill:"E3:E3",v:["Рис"],cap:"Работает в любую сторону",w:1600}]},
+"ИНДЕКС":{c:["Товар","Код","","Код","Товар"],r:[["Чай","101","","103"],["Кофе","102","","105"],["Сахар","103"],["Рис","105"]],st:[
+ {cap:"Для старых версий Excel: ИНДЕКС + ПОИСКПОЗ"},
+ {go:"E2",t:"=INDEX($A$2:$A$5,MATCH(D2,$B$2:$B$5,0))",hl:"B2:B5",cap:"ПОИСКПОЗ находит номер строки (3), ИНДЕКС берёт из неё товар"},
+ {enter:1,v:"Сахар"},
+ {fill:"E3:E3",v:["Рис"],w:1600}]},
+"Взять часть текста":{c:["Код","Слева 3","Справа 4"],r:[["ALM-2026-0451"],["AST-2025-0012"],["SHM-2026-0300"]],st:[
+ {go:"B2",t:"=LEFT(A2,3)",cap:"ЛЕВСИМВ: первые 3 символа — код города"},
+ {enter:1,v:"ALM"},
+ {fill:"B3:B4",v:["AST","SHM"]},
+ {go:"C2",t:"=RIGHT(A2,4)",cap:"ПРАВСИМВ: последние 4 символа — номер"},
+ {enter:1,v:"0451"},
+ {fill:"C3:C4",v:["0012","0300"],w:1500}]},
+"Убрать лишние пробелы":{c:["Как было","Без лишних пробелов"],cw:{A:200,B:200},r:[["   Асель    Ахметова  "],["Ерлан   Сапаров "],["  Дана Ким"]],st:[
+ {mark:["A2","A3","A4"],cap:"В тексте лишние пробелы — из-за них ВПР часто «не находит» значение"},
+ {unmark:1,go:"B2",t:"=TRIM(A2)"},
+ {enter:1,v:"Асель Ахметова"},
+ {fill:"B3:B4",v:["Ерлан Сапаров","Дана Ким"],cap:"Остался только один пробел между словами",w:1600}]},
+"Заглавные":{c:["Как было","ПРОПНАЧ","ПРОПИСН"],cw:{A:150,B:150,C:150},r:[["асель ахметова"],["ерлан САПАРОВ"],["ДАНА ким"]],st:[
+ {go:"B2",t:"=PROPER(A2)",cap:"ПРОПНАЧ — каждое слово с большой буквы"},
+ {enter:1,v:"Асель Ахметова"},
+ {fill:"B3:B4",v:["Ерлан Сапаров","Дана Ким"]},
+ {go:"C2",t:"=UPPER(A2)",cap:"ПРОПИСН — все буквы заглавные"},
+ {enter:1,v:"АСЕЛЬ АХМЕТОВА"},
+ {fill:"C3:C4",v:["ЕРЛАН САПАРОВ","ДАНА КИМ"],w:1500}]},
+"Заменить внутри":{c:["Телефон","Без дефисов"],cw:{A:140,B:140},r:[["8-701-111-22-33"],["8-777-222-33-44"],["8-705-333-44-55"]],st:[
+ {go:"B2",t:"=SUBSTITUTE(A2,\"-\",\"\")",cap:"Что заменить (дефис) → на что (пусто = удалить)"},
+ {enter:1,v:"87011112233"},
+ {fill:"B3:B4",v:["87772223344","87053334455"],w:1600}]},
+"Узнать количество":{c:["ИИН","Символов","Верно?"],r:[["950315400123"],["88122030045"],["000601500789"]],st:[
+ {go:"B2",t:"=LEN(A2)",cap:"ДЛСТР считает символы"},
+ {enter:1,v:"12"},
+ {fill:"B3:B4",v:["11","12"]},
+ {go:"C2",t:"=IF(LEN(A2)=12,\"Да\",\"Нет\")",cap:"Проверим: в ИИН должно быть 12 цифр"},
+ {enter:1,v:"Да"},
+ {fill:"C3:C4",v:["Нет","Да"]},
+ {mark:["A3","C3"],cap:"Во втором ИИН не хватает цифры",w:1600}]},
+"Разделить текст":{c:["ФИО","",""],cw:{A:150},r:[["Ахметова Асель"],["Сапаров Ерлан"],["Ким Дана"]],st:[
+ {sel:"A2:A4",cap:"Выделяем столбец с ФИО"},
+ {menu:"Данные → Текст по столбцам"},
+ {dlg:{t:"Мастер текстов — шаг 1",o:["С разделителями","Фиксированной ширины"],p:"С разделителями"},cap:"Выбираем «С разделителями» → Далее"},
+ {dlg:{t:"Мастер текстов — шаг 2",o:["Знак табуляции","Точка с запятой","Запятая","Пробел"],p:"Пробел"},cap:"Разделитель — пробел → Готово"},
+ {hdr:["Фамилия","Имя",""],rows:[["Ахметова","Асель"],["Сапаров","Ерлан"],["Ким","Дана"]],sel:"A1:B4",cap:"Фамилия и имя теперь в разных столбцах",w:1600}]},
+"Записать число или дату":{c:["Дата","Подпись"],cw:{B:230},r:[["04.12.2026"]],st:[
+ {go:"B2",t:"=\"Отчёт на \"&A2",cap:"Если просто склеить текст с датой…"},
+ {enter:1,v:"Отчёт на 46360"},
+ {mark:["B2"],cap:"…вместо даты получится число: так Excel хранит даты"},
+ {unmark:1,go:"B2",t:"=\"Отчёт на \"&TEXT(A2,\"dd.mm.yyyy\")",tr:"=\"Отчёт на \"&ТЕКСТ(A2;\"ДД.ММ.ГГГГ\")",cap:"ТЕКСТ превращает дату в текст нужного вида"},
+ {enter:1,v:"Отчёт на 04.12.2026",w:1700}]},
+"Числа сохранены":{c:["Сумма"],k:{"A2:A4":"tl"},r:[["120000"],["80000"],["95000"],[""]],st:[
+ {go:"A5",t:"=SUM(A2:A4)",hl:"A2:A4"},
+ {enter:1,v:"0"},
+ {mark:["A5"],cap:"Сумма 0! Зелёные уголки — числа сохранены как текст"},
+ {unmark:1,sel:"A2:A4",cap:"Выделяем ячейки и нажимаем на жёлтый значок"},
+ {dlg:{t:"⚠ Число сохранено как текст",o:["Преобразовать в число","Справка по этой ошибке","Пропустить ошибку"],p:"Преобразовать в число"}},
+ {uncls:"tl",set:{A2:"120 000",A3:"80 000",A4:"95 000",A5:"295 000"},cap:"Теперь это числа — и сумма посчиталась",w:1700}]},
+"Сегодняшняя":{c:["Вид","Значение"],cw:{A:170,B:150},r:[["Обновляется"],["С временем"],["Не меняется"]],st:[
+ {go:"B2",t:"=TODAY()",cap:"СЕГОДНЯ — дата, которая обновляется каждый день"},
+ {enter:1,v:"04.12.2026"},
+ {go:"B3",t:"=NOW()",cap:"ТДАТА — дата и время"},
+ {enter:1,v:"04.12.2026 13:49"},
+ {go:"B4",key:"Ctrl + ;",cap:"Ctrl + ; — вставить сегодняшнюю дату, которая не изменится завтра"},
+ {set:{B4:"04.12.2026"},w:1600}]},
+"Посчитать рабочие":{c:["Начало","Конец","Раб. дней"],r:[["01.11.2026","30.11.2026"],["01.12.2026","31.12.2026"],["01.01.2026","31.01.2026"]],st:[
+ {go:"C2",t:"=NETWORKDAYS(A2,B2)",cap:"Субботы и воскресенья не считаются"},
+ {enter:1,v:"21"},
+ {fill:"C3:C4",v:["23","22"],cap:"Праздники можно исключить третьим аргументом — диапазоном с их датами",w:1800}]},
+"Прибавить к дате":{c:["Дата договора","+30 дней","+3 месяца"],cw:{A:130,B:110,C:110},r:[["04.12.2026"],["15.01.2026"],["31.01.2026"]],st:[
+ {go:"B2",t:"=A2+30",cap:"Дата — это число, к ней можно просто прибавить дни"},
+ {enter:1,v:"03.01.2027"},
+ {fill:"B3:B4",v:["14.02.2026","02.03.2026"]},
+ {go:"C2",t:"=EDATE(A2,3)",cap:"ДАТАМЕС прибавляет месяцы и учитывает их длину"},
+ {enter:1,v:"04.03.2027"},
+ {fill:"C3:C4",v:["15.04.2026","30.04.2026"],cap:"31 января + 3 месяца = 30 апреля: в апреле нет 31-го",w:1800}]},
+"Последний день":{c:["Дата","Конец месяца"],cw:{B:120},r:[["04.12.2026"],["10.02.2026"],["20.04.2026"]],st:[
+ {go:"B2",t:"=EOMONTH(A2,0)",cap:"0 — текущий месяц, 1 — следующий"},
+ {enter:1,v:"31.12.2026"},
+ {fill:"B3:B4",v:["28.02.2026","30.04.2026"],cap:"Если получилось число, поставьте формат «Дата» (Ctrl + 1)",w:1700}]},
+"Вытащить из даты":{c:["Дата","Год","Месяц","День"],r:[["04.12.2026"],["15.03.1995"]],st:[
+ {go:"B2",t:"=YEAR(A2)"},{enter:1,v:"2026"},{fill:"B3:B3",v:["1995"]},
+ {go:"C2",t:"=MONTH(A2)"},{enter:1,v:"12"},{fill:"C3:C3",v:["3"]},
+ {go:"D2",t:"=DAY(A2)"},{enter:1,v:"4"},{fill:"D3:D3",v:["15"],cap:"Каждая часть даты — отдельным числом",w:1500}]},
+"Список уникальных":{c:["Город","","Без повторов"],r:[["Алматы"],["Астана"],["Алматы"],["Шымкент"],["Астана"],["Алматы"]],st:[
+ {go:"C2",t:"=UNIQUE(A2:A7)",hl:"A2:A7",cap:"УНИК убирает повторы"},
+ {enter:1,v:"Алматы"},
+ {spill:"C2",v:[["Алматы"],["Астана"],["Шымкент"]],cap:"Список сам «разлился» вниз и обновится, если данные изменятся",w:1700}]},
+"Функция ФИЛЬТР":{c:["Менеджер","Сумма","","Менеджер","Сумма"],r:[["Асель","3 000"],["Ерлан","7 500"],["Дана","6 200"],["Тимур","4 100"],["Жанна","9 000"]],st:[
+ {cap:"Выведем отдельно все продажи больше 5 000"},
+ {go:"D2",t:"=FILTER(A2:B6,B2:B6>5000,\"Нет\")",hl:"A2:B6"},
+ {enter:1,v:"Ерлан"},
+ {spill:"D2",v:[["Ерлан","7 500"],["Дана","6 200"],["Жанна","9 000"]],cap:"Подходящие строки появились сами",w:1700}]},
+"Умная таблица":{c:["Менеджер","Сумма"],r:[["Асель","120 000"],["Ерлан","80 000"],["Дана","95 000"]],st:[
+ {go:"A2",cap:"Встаём в таблицу"},
+ {key:"Ctrl + T",dlg:{t:"Создание таблицы",o:["Диапазон: =$A$1:$B$4","☑ Таблица с заголовками"],p:"☑ Таблица с заголовками"},cap:"Ctrl + T → OK"},
+ {cls:{"A1:B1":"tg","A3:B3":"tb"},arrows:1,cap:"Появились оформление и фильтры"},
+ {go:"A5",t:"Жанна",v:"Жанна",cap:"Добавляем новую строку снизу…"},
+ {go:"B5",t:"60 000",v:"60 000",cls:{"A5:B5":"tb"},cap:"…и она сама стала частью таблицы",w:1600}]},
+"Построить диаграмму":{c:["Менеджер","Продажи","","","","",""],r:[["Асель","225 000"],["Жанна","180 000"],["Ерлан","150 000"],["Данияр","95 000"]],n:9,st:[
+ {sel:"A1:B5",cap:"Выделяем данные вместе с заголовками"},
+ {menu:"Вставка → Рекомендуемые диаграммы"},
+ {dlg:{t:"Вставка диаграммы",o:["Гистограмма с группировкой","Линейчатая","Круговая","График"],p:"Гистограмма с группировкой"}},
+ {chart:{t:"Продажи",d:[["Асель",225],["Жанна",180],["Ерлан",150],["Данияр",95]]},cap:"Диаграмма готова. Быстро: Alt + F1",w:2000}]},
+"Вставить только значения":{c:["Товар","Цена","Кол-во","Сумма","","Значения"],f:{D2:"=B2*C2",D3:"=B3*C3",D4:"=B4*C4"},r:[["Чай","1 200","5","6 000"],["Кофе","3 500","2","7 000"],["Сахар","600","10","6 000"]],st:[
+ {go:"D2",cap:"В столбце D — формулы (видно в строке формул)"},
+ {sel:"D2:D4",key:"Ctrl + C",cap:"Копируем"},
+ {go:"F2",key:"Ctrl + Alt + V",cap:"Встаём в новое место: Ctrl + Alt + V"},
+ {dlg:{t:"Специальная вставка",o:["Всё","Формулы","Значения","Форматы"],p:"Значения"}},
+ {set:{F2:"6 000",F3:"7 000",F4:"6 000"},go:"F2",cap:"В строке формул — просто число. Формул нет",w:1700}]},
+"Поменять строки":{c:["Месяц","Продажи","","","","",""],r:[["Сен","120 000"],["Окт","90 000"],["Ноя","150 000"]],st:[
+ {sel:"A1:B4",key:"Ctrl + C",cap:"Копируем вертикальную таблицу"},
+ {go:"D1",key:"Ctrl + Alt + V"},
+ {dlg:{t:"Специальная вставка",o:["Значения","Форматы","☐ Транспонировать"],p:"☐ Транспонировать"},cap:"Ставим галочку «Транспонировать» → OK"},
+ {spill:"D1",v:[["Месяц","Сен","Окт","Ноя"],["Продажи","120 000","90 000","150 000"]],cap:"Строки и столбцы поменялись местами",w:1700}]},
+"Удалить пустые":{c:["Менеджер","Сумма"],r:[["Асель","120 000"],["",""],["Ерлан","80 000"],["",""],["",""],["Дана","95 000"]],st:[
+ {sel:"A2:B7",cap:"В таблице есть пустые строки. Выделяем её"},
+ {key:"F5",dlg:{t:"Выделить группу ячеек",o:["Примечания","Константы","Формулы","Пустые ячейки"],p:"Пустые ячейки"},cap:"F5 → «Выделить» → «Пустые ячейки»"},
+ {mark:["A3","B3","A5","B5","A6","B6"],cap:"Выделились только пустые"},
+ {key:"Ctrl + −",dlg:{t:"Удаление ячеек",o:["Ячейки со сдвигом влево","Ячейки со сдвигом вверх","Строку","Столбец"],p:"Строку"}},
+ {unmark:1,rows:[["Асель","120 000"],["Ерлан","80 000"],["Дана","95 000"]],sel:"A1:B4",cap:"Пустые строки удалены",w:1600}]},
+"Закрепить строку":{c:["Дата","Сотрудник","Сумма"],n:18,r:[["01.11","Асель","120 000"],["02.11","Ерлан","80 000"],["03.11","Дана","95 000"],["04.11","Тимур","60 000"],["05.11","Жанна","45 000"],["06.11","Асель","70 000"],["07.11","Ерлан","52 000"],["08.11","Дана","88 000"],["09.11","Тимур","31 000"],["10.11","Жанна","64 000"],["11.11","Асель","99 000"],["12.11","Ерлан","41 000"],["13.11","Дана","76 000"],["14.11","Тимур","58 000"],["15.11","Жанна","83 000"],["16.11","Асель","47 000"],["17.11","Ерлан","66 000"]],st:[
+ {scroll:200,cap:"Прокручиваем вниз — заголовок уезжает, непонятно, где какой столбец"},
+ {scroll:0,w:700},
+ {menu:"Вид → Закрепить области → Закрепить верхнюю строку"},
+ {freeze:1,scroll:220,cap:"Теперь при прокрутке заголовок всегда на виду",w:2000}]},
+"Условное форматирование":{c:["Менеджер","Выполнение"],r:[["Асель","112%"],["Ерлан","80%"],["Дана","100%"],["Тимур","65%"],["Жанна","115%"]],st:[
+ {sel:"B2:B6",cap:"Выделяем столбец с выполнением плана"},
+ {menu:"Главная → Условное форматирование → Правила выделения ячеек → Меньше"},
+ {dlg:{t:"Меньше",o:["Значение: 100%","Светло-красная заливка и тёмно-красный текст"],p:"Светло-красная заливка и тёмно-красный текст"}},
+ {mark:["B3","B5"],cap:"Невыполнившие план подсветились красным"},
+ {cls:{"B2":"gr","B6":"gr"},cap:"Так же можно добавить зелёный — для тех, кто больше 100%",w:1700}]},
+"Объединить ячейки":{c:["Отчёт по продажам за ноябрь","",""],cw:{A:110,B:110,C:110},r:[["Менеджер","Город","Сумма"],["Асель","Алматы","120 000"],["Ерлан","Астана","80 000"]],k:{"A2:C2":"b"},st:[
+ {sel:"A1:C1",cap:"Выделяем ячейки над таблицей"},
+ {menu:"Главная → Объединить и поместить в центре"},
+ {merge:"A1:C1",sel:"A1:C1",cap:"Заголовок по центру над всей таблицей",w:1600}]},
+"Новая строка внутри":{c:["Адрес"],cw:{A:220},r:[[""]],st:[
+ {go:"A2",t:"г. Алматы,",cap:"Пишем первую строку…"},
+ {key:"Alt + Enter",nl:1,cap:"Alt + Enter — переход на новую строку внутри ячейки"},
+ {t:"ул. Абая, 10",add:1,v:"г. Алматы,\nул. Абая, 10",cap:"Адрес в две строки в одной ячейке",w:1700}]},
+"Копировать формат":{c:["Менеджер","Сумма","","Город","Сумма"],k:{"A1:B1":"tg"},r:[["Асель","120 000","","Алматы","260 000"],["Ерлан","80 000","","Астана","150 000"]],st:[
+ {sel:"A1:B1",cap:"Выделяем оформленный заголовок-образец"},
+ {menu:"Главная → Формат по образцу",cap:"Нажимаем кисть «Формат по образцу»"},
+ {sel:"D1:E1",cap:"Проводим кистью по новым ячейкам"},
+ {cls:{"D1:E1":"tg"},cap:"Оформление скопировано",w:1600}]},
+"Автоподбор ширины":{c:["Наименование","Сумма"],cw:{A:96},r:[["Техническое обслуживание оборудования","450 000"],["Ремонт кабельной линии","1 200 000"],["Поверка счётчиков","85 000"]],st:[
+ {cap:"Текст в столбце A не помещается"},
+ {sel:"A1:A4",cap:"Дважды щёлкаем по границе между буквами A и B"},
+ {cw:{A:300},sel:"A1:A4",cap:"Ширина подстроилась под самый длинный текст",w:1700}]},
+"Формат ячеек":{c:["Товар","Цена"],cw:{B:150},r:[["Ноутбук","416000"],["Монитор","130000,5"],["Мышь","10400"]],st:[
+ {sel:"B2:B4",cap:"Числа без разделителей неудобно читать"},
+ {key:"Ctrl + 1",dlg:{t:"Формат ячеек → Число",o:["Общий","Числовой","Денежный","Дата","Процентный"],p:"Денежный"},cap:"Ctrl + 1 → «Денежный», 2 знака, символ ₸"},
+ {set:{B2:"416 000,00 ₸",B3:"130 000,50 ₸",B4:"10 400,00 ₸"},cap:"Значение то же — изменился только вид",w:1700}]},
+"Подготовить к печати":{c:["Дата","Сотрудник","Сумма","Город","Комментарий"],r:[["01.11","Асель","120 000","Алматы","оплачено"],["02.11","Ерлан","80 000","Астана","частично"],["03.11","Дана","95 000","Алматы","оплачено"]],st:[
+ {key:"Ctrl + P",cap:"Открываем печать: Ctrl + P"},
+ {dlg:{t:"Печать → Масштаб",o:["Текущий размер","Вписать лист на одну страницу","Вписать все столбцы на одну страницу"],p:"Вписать лист на одну страницу"},cap:"Чтобы таблица не разъезжалась на несколько листов"},
+ {menu:"Разметка страницы → Печатать заголовки",cap:"Чтобы шапка повторялась на каждой странице"},
+ {dlg:{t:"Параметры страницы → Лист",o:["Сквозные строки: $1:$1","Сквозные столбцы:"],p:"Сквозные строки: $1:$1"},cap:"Указываем строку заголовка → OK",w:1800}]},
+"Защитить лист":{c:["Товар","Цена","Сумма"],f:{C2:"=B2*112%"},r:[["Ноутбук","800","896"]],st:[
+ {menu:"Рецензирование → Защитить лист"},
+ {dlg:{t:"Защита листа",o:["Пароль: ••••••","☑ Выделение заблокированных ячеек","☑ Выделение незаблокированных ячеек"],p:"Пароль: ••••••"},cap:"Придумываем пароль → OK"},
+ {go:"C2",key:"Delete",cap:"Пробуем стереть формулу…"},
+ {dlg:{t:"Microsoft Excel",o:["Ячейка защищена от изменений.","Чтобы изменить её, снимите защиту листа."],p:""},cap:"…Excel не даёт. Формулы в безопасности",w:1800}]},
+"Быстрое перемещение":{c:["Дата","Сотрудник","Сумма"],n:15,r:[["01.11","Асель","120 000"],["02.11","Ерлан","80 000"],["03.11","Дана","95 000"],["04.11","Тимур","60 000"],["05.11","Жанна","45 000"],["06.11","Асель","70 000"],["07.11","Ерлан","52 000"],["08.11","Дана","88 000"],["09.11","Тимур","31 000"],["10.11","Жанна","64 000"],["11.11","Асель","99 000"],["12.11","Ерлан","41 000"]],st:[
+ {go:"A2",cap:"Стоим в начале таблицы"},
+ {key:"Ctrl + ↓",go:"A13",cap:"Ctrl + ↓ — сразу в последнюю строку"},
+ {key:"Ctrl + →",go:"C13",cap:"Ctrl + → — в последний столбец"},
+ {key:"Ctrl + Home",go:"A1",cap:"Ctrl + Home — обратно в A1"},
+ {key:"Ctrl + Shift + ↓",sel:"A1:A13",cap:"Ctrl + Shift + ↓ — выделить весь столбец до конца данных",w:1700}]},
+"Самые нужные":{c:["Город","Оплачено"],r:[["Алматы",""],["",""],["",""],["",""]],st:[
+ {sel:"A2:A5",key:"Ctrl + D",cap:"Ctrl + D — заполнить вниз значением из верхней ячейки"},
+ {fill:"A3:A5",v:["Алматы","Алматы","Алматы"]},
+ {key:"Ctrl + Z",set:{A3:"",A4:"",A5:""},cap:"Ctrl + Z — отменить"},
+ {key:"Ctrl + Y",set:{A3:"Алматы",A4:"Алматы",A5:"Алматы"},cap:"Ctrl + Y — вернуть"},
+ {sel:"B2:B5",cap:"Выделяем ячейки и пишем «Да»…"},
+ {act:"B2",t:"Да"},
+ {key:"Ctrl + Enter",commitv:"Да",set:{B3:"Да",B4:"Да",B5:"Да"},cap:"Ctrl + Enter — значение попало во все выделенные ячейки сразу",w:1700}]},
+"Добавить и удалить":{c:["Менеджер","Сумма"],r:[["Асель","120 000"],["Ерлан","80 000"],["Дана","95 000"]],st:[
+ {go:"A3",key:"Shift + Space",sel:"A3:B3",cap:"Shift + Пробел — выделить всю строку"},
+ {key:"Ctrl + Shift + +",rows:[["Асель","120 000"],["",""],["Ерлан","80 000"],["Дана","95 000"]],sel:"A3:B3",cap:"Ctrl + Shift + «+» — вставить строку"},
+ {go:"A3",t:"Жанна",v:"Жанна"},
+ {go:"B3",t:"60 000",v:"60 000"},
+ {go:"A5",key:"Shift + Space",sel:"A5:B5",cap:"Выделяем строку с Дана"},
+ {key:"Ctrl + −",rows:[["Асель","120 000"],["Жанна","60 000"],["Ерлан","80 000"]],sel:"A5:B5",cap:"Ctrl + «−» — строка удалена",w:1600}]},
+"Найти и заменить":{c:["Клиент","Город"],r:[["Асель","Алма-Ата"],["Ерлан","Астана"],["Дана","Алма-Ата"],["Тимур","Шымкент"]],st:[
+ {cap:"Нужно везде заменить «Алма-Ата» на «Алматы»"},
+ {key:"Ctrl + H",dlg:{t:"Найти и заменить",o:["Найти: Алма-Ата","Заменить на: Алматы","[ Заменить все ]"],p:"[ Заменить все ]"}},
+ {set:{B2:"Алматы",B4:"Алматы"},cls:{"B2":"gr","B4":"gr"},cap:"Произведено замен: 2",w:1700}]},
+"Переключение между листами":{c:["Месяц","Продажи"],r:[["Январь","300 000"]],tabs:["Январь","Февраль","Март"],st:[
+ {go:"A1",cap:"В книге несколько листов"},
+ {key:"Ctrl + PageDown",tab:1,rows:[["Февраль","280 000"]],cap:"Ctrl + PageDown — следующий лист"},
+ {key:"Ctrl + PageDown",tab:2,rows:[["Март","350 000"]]},
+ {key:"Ctrl + PageUp",tab:1,rows:[["Февраль","280 000"]],cap:"Ctrl + PageUp — предыдущий лист"},
+ {key:"Shift + F11",tabs:["Январь","Февраль","Март","Лист4"],tab:3,clear:1,cap:"Shift + F11 — новый лист",w:1600}]},
+"Показать все формулы":{c:["Товар","Цена","Кол-во","Сумма"],cw:{D:120},f:{D2:"=B2*C2",D3:"=B3*C3",D5:"=SUM(D2:D3)"},r:[["Чай","1 200","5","6 000"],["Кофе","3 500","2","7 000"],[""],["","","Итого","13 000"]],st:[
+ {cap:"Как проверить, где формулы, а где просто числа?"},
+ {key:"Ctrl + `",set:{D2:"=B2*C2",D3:"=B3*C3",D5:"=SUM(D2:D3)"},cap:"Ctrl + ` (клавиша Ё) — вместо результатов видны формулы"},
+ {w:1200},
+ {key:"Ctrl + `",set:{D2:"6 000",D3:"7 000",D5:"13 000"},cap:"Нажмите ещё раз — вернутся результаты",w:1500}]}
+});
+D.forEach(x=>{if(!x.demo)for(const k in DEMO)if(x.t.startsWith(k)){x.demo=DEMO[k];break}});
+
+const CONC={only:["тольк","одног","одной","одну","один","конкр","отдел","выбра","выбор","отобр","вытащ","филь","отфил","тек","бір","жеке","сүзг"],person:["сотру","менед","работ","продав","фио","челов","клиен","кассир","агент","қызме","маман"],other:["друг","общ","основ","лист","подтя","перен","взят","взять","исход","источ","связ","баз","басқ","жалпы","бөлек"],sum:["сумм","прода","выруч","итог","доход","деньг","оборот","слож","прибы","план","сата","қосы","сома","табыс"],group:["кажд","групп","свод","разб","отчет","итоги","әрқай","топта","есеп"],count:["скольк","колич","посчи","подсч","счит","қанша","сана"],dup:["дубл","повт","одина","уник","пуст","қайта"],compare:["сравн","совпа","есть","нали","отсут","разниц","нет","салыс"],sort:["сорт","упоряд","алфав","убыв","лучш","топ","рейт","больш","место","максим","үздік"],date:["дат","срок","месяц","дней","дня","год","возраст","стаж","недел","период","күн","мерзім"],text:["текст","слов","букв","симв","пробел","имя","фамил","мәтін"],error:["ошиб","н/д","дел/0","знач","қате"],visual:["диагр","граф","нагля","цвет","покра","подсв","красив","бояу","түс"],print:["печа","распе","принт","басып"],lock:["закре","шапк","заголов","прокр","бекіт"],list:["выпад","спис","тізім"],percent:["проц","%","доля","рост","пайыз"],cond:["если","услов","егер","шарт"]};
+const STOP=new Set("как сделать сделай делать мне нужно надо хочу чтобы что это его ее их для из на по в и с со а но я мы все так там тут то же бы ли не или можно где чем при от до у к о об про эту этот эта таблица таблицу таблицы таблице таблиц excel эксель екселе данные данных сам сама само самой мой моя моей свой своей своих керек қалай жасау маған үшін бұл мен және кесте кестеден кестені".split(" "));
+const words=str=>norm(str).replace(/[^a-z0-9а-яәғқңөұүһі%#$/]+/gi," ").split(" ").filter(w=>w.length>=2&&!STOP.has(w));
+const pref=ws=>{const p=new Set();ws.forEach(w=>{p.add(w.slice(0,5));if(w.length>3)p.add(w.slice(0,4));p.add(w.slice(0,3))});return p};
+D.forEach((x,i)=>{x.id=i;x.ru=x.f?(x.fru||toRu(x.f)):"";x.h=norm([x.t,x.k,x.d,x.s.join(" "),x.f||"",x.ru,x.sh||""].join(" "));x.ps=pref(words(x.h));x.ts=pref(words(x.t+" "+x.k));x.gs=new Set((x.g||"").split(" ").filter(Boolean))});
+const CN=Object.fromEntries(CATS);
+let cat="all",loc="ru";
+try{const v=localStorage.getItem("xl-loc");if(v==="en"||v==="ru")loc=v}catch(e){}
+const $=id=>document.getElementById(id);
+const q=$("q"),list=$("list"),tabs=$("tabs");
+const POP=["Продажи одного сотрудника из общей таблицы","Итог по каждому менеджеру","Сравнить два списка","Убрать повторы","ВПР","Закрепить шапку"];
+$("pop").innerHTML=POP.map(p=>`<button data-p="${esc(p)}">${esc(p)}</button>`).join(" ");
+const hl=(t,toks)=>{let s=esc(t);toks.forEach(k=>{if(k.length<3)return;const r=new RegExp("("+esc(k).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");s=s.replace(r,"<mark>$1</mark>")});return s};
+function results(){
+  const raw=norm(q.value.trim().replace(/^=/,""));
+  if(!raw)return [D.filter(x=>cat==="all"||x.c===cat),[],0];
+  const st=[...new Set(words(raw).map(w=>w.slice(0,5)))].filter(w=>w.length>=3||/[%#]/.test(w));
+  const qc=new Set();st.forEach(w=>{for(const c in CONC)if(CONC[c].some(p=>w.startsWith(p)||(w.length>=4&&p.startsWith(w))))qc.add(c)});
+  let r=D.filter(x=>cat==="all"||x.c===cat).map(x=>{let sc=raw.length>=3&&x.h.includes(raw)?6:0;qc.forEach(c=>{if(x.gs.has(c))sc+=4});st.forEach(w=>{if(x.ts.has(w))sc+=3;else if(x.ps.has(w))sc+=1});if(x.c==="solve"&&qc.size>=2)sc+=1;return [x,sc]}).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]);
+  const top=r.length?r[0][1]:0;if(top>=6)r=r.filter(a=>a[1]>=top*0.35);
+  const best=st.length>=2&&r.length&&(r.length<2||r[0][1]>r[1][1])?1:0;
+  return [r.map(a=>a[0]),st,best];
+}
+
+function hkMatch(raw,st){return HKF.map(x=>{if(!x.hs){x.hn=norm(x.k+" "+x.w+" "+x.h+" "+x.g);x.hs=pref(words(x.hn))}let sc=raw.length>=2&&x.hn.includes(raw)?5:0;st.forEach(w=>{if(x.hs.has(w))sc+=norm(x.w).includes(w)?3:1});return [x,sc]}).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).map(a=>a[0])}
+function hkRow(x,toks){return `<div class="hr"><div class="hkk">${x.k.split(/ (→|\+|или|\/) /).map((p,i)=>i%2?`<span>${esc(p)}</span>`:`<kbd>${esc(p)}</kbd>`).join("")}</div><div class="hkw"><b>${hl(x.w,toks)}</b>${x.h?`<p>${esc(x.h)}</p>`:""}</div></div>`}
+function hkHTML(list,toks,title){if(!list.length)return "";const groups=[...new Set(list.map(x=>x.g))];return `<section class="hk">${title?`<h3 class="hkt">${esc(title)}</h3>`:""}${groups.map(g=>`<div class="hg"><h4>${esc(g)}</h4>${list.filter(x=>x.g===g).map(x=>hkRow(x,toks)).join("")}</div>`).join("")}</section>`}
+function render(){
+  setTimeout(showTab,0);
+  tabs.innerHTML=CATS.map(([id,n])=>`<button role="tab" data-c="${id}" aria-selected="${id===cat}">${esc(n)}<span>${id==="all"?D.length:id==="hk"?HKF.length:D.filter(x=>x.c===id).length}</span></button>`).join("");
+  $("lru").setAttribute("aria-pressed",loc==="ru");$("len").setAttribute("aria-pressed",loc==="en");
+  if(cat==="hk"){const raw=norm(q.value.trim());const st=[...new Set(words(raw).map(w=>w.slice(0,5)))].filter(w=>w.length>=2);const L=raw?hkMatch(raw,st):HKF;
+    $("ttl").textContent=raw?`Сочетания клавиш по запросу «${q.value.trim()}»`:"Все сочетания клавиш Excel";$("clr").classList.toggle("on",!!q.value);
+    $("st").textContent=`Сочетаний клавиш: ${HKF.length} · Найдено: ${L.length}`;
+    list.innerHTML=`<div class="hkn">Сочетания для Excel в Windows. «+» — нажать вместе, «→» — по очереди. Буквенные сочетания (Ctrl + C, Ctrl + S…) работают и в русской раскладке. Если на клавише два символа, например «Ctrl + Shift + 5 (%)», — нажимайте цифру; в скобках с русской буквой — клавиша в русской раскладке. На Mac вместо Ctrl обычно ⌘ Cmd.</div>`+(L.length?hkHTML(L,st,""):`<div class="empty" style="grid-column:1/-1"><strong>Ничего не найдено.</strong><br>Попробуйте: «вставить», «формат», «лист», «фильтр».</div>`);return}
+  const [r,toks,best]=results();
+  $("ttl").textContent=(q.value.trim()?`Результаты по запросу «${q.value.trim()}»`:cat==="all"?"Все команды":CN[cat]);
+  $("clr").classList.toggle("on",!!q.value);
+  const hkL=q.value.trim()&&cat==="all"?hkMatch(norm(q.value.trim().replace(/^=/,"")),toks).slice(0,12):[];
+  $("st").textContent=`Команд: ${D.length} · С видео: ${D.filter(x=>x.demo).length} · Сочетаний клавиш: ${HKF.length} · Найдено: ${r.length}`;
+  list.innerHTML=r.length?r.map((x,i)=>{const f=loc==="ru"?x.ru:x.f;return `<article class="card${best&&!i?" best":""}">${best&&!i?`<div class="bl">Скорее всего, вам нужно это</div>`:""}<h3>${hl(x.t,toks)}</h3><div class="meta"><span class="chip">${esc(CN[x.c])}</span>${x.demo?`<span class="chip v">▶ видео-пример</span>`:""}${x.f?`<span class="chip k">${esc((f.match(/^=([^(]+)/)||[])[1]||"")}</span>`:""}</div><p>${esc(x.d)}</p><ol>${x.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>${x.f?`<div class="fm"><code>${esc(f)}</code><button class="cp" data-f="${esc(f)}">Копировать</button></div>`:""}${x.sh?`<div class="kb">Горячие клавиши: <kbd>${esc(x.sh)}</kbd></div>`:""}${x.demo?`<button class="dm" data-id="${x.id}">▶ Смотреть пример</button>`:""}</article>`}).join(""):`<div class="empty" style="grid-column:1/-1"><strong>Ничего не найдено.</strong><br>${sample?"Нажмите «Спросить ИИ» — он разберёт задачу. ":""}Или попробуйте другие слова: по-русски, по-английски или по-казахски (например «сумма», «sum», «қосу»)${cat!=="all"?" или откройте раздел «Все»":""}.</div>`;
+  if(hkL.length)list.insertAdjacentHTML("beforeend",hkHTML(hkL,toks,"Горячие клавиши по запросу"));
+}
+let tm;const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>el.classList.remove("on"),1600)};
+q.addEventListener("input",render);
+$("clr").addEventListener("click",()=>{q.value="";aio.innerHTML="";render();q.focus()});
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;render();const st=document.querySelector(".stk"),m=document.querySelector(".bar"),y=m.getBoundingClientRect().top+scrollY-st.offsetHeight-10;if(scrollY>y||innerWidth<700)scrollTo({top:y,behavior:"smooth"})});
+function showTab(){const a=tabs.querySelector('[aria-selected="true"]');if(a)tabs.scrollTo({left:a.offsetLeft-tabs.clientWidth/2+a.offsetWidth/2,behavior:"smooth"})}
+if(innerWidth<700)q.placeholder="Опишите задачу, например: ВПР";
+$("pop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;q.value=b.dataset.p;cat="all";render();q.focus()});
+const setLoc=l=>{loc=l;try{localStorage.setItem("xl-loc",l)}catch(e){}render()};
+$("lru").addEventListener("click",()=>setLoc("ru"));$("len").addEventListener("click",()=>setLoc("en"));
+list.addEventListener("click",async e=>{const b=e.target.closest(".cp");if(!b)return;const t=b.dataset.f;try{await navigator.clipboard.writeText(t);toast("Формула скопирована")}catch(err){const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Выделено — нажмите Ctrl + C")}});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}else if(e.key==="Escape"&&document.activeElement===q){q.value="";render()}});
+
+const P={sp:null,i:0,run:0,paused:false,edit:null,act:"A1",v:[],fm:{},n:0,w:0,sel:null,hl:null,last:null};
+const xg=$("xg"),xt=$("xt"),xn=$("xn"),xs=$("xs"),xh=$("xh"),xd=$("xd"),xk=$("xk"),xr=$("xr"),xtab=$("xtab");
+const A=a=>{const m=/^([A-Z])(\d+)$/.exec(a);return [m[1].charCodeAt(0)-65,+m[2]]};
+const AD=(c,r)=>String.fromCharCode(65+c)+r;
+const RG=r=>{const [a,b]=r.split(":");const [c1,r1]=A(a),[c2,r2]=A(b||a);return {c1:Math.min(c1,c2),r1:Math.min(r1,r2),c2:Math.max(c1,c2),r2:Math.max(r1,r2)}};
+const TD=a=>document.getElementById("x-"+a);
+const isN=v=>/^[-\d\s,.%]+$/.test(v)&&/\d/.test(v);
+const FX=t=>t&&t[0]==="="&&loc==="ru"?toRu(t):t;
+function sleep(ms,my){return new Promise(res=>{let t=0;const id=setInterval(()=>{if(my!==P.run){clearInterval(id);res(false);return}if(!P.paused)t+=50;if(t>=ms){clearInterval(id);res(true)}},50)})}
+let MC;const measure=t=>{if(!MC){MC=document.createElement("canvas").getContext("2d");MC.font='14px Calibri,"Noto Sans",sans-serif'}return Math.max(...String(t).split("\n").map(l=>MC.measureText(l).width))};
+function widths(){const sp=P.sp,mx=Array(P.w).fill(0),put=(a,v)=>{if(v==null||v==="")return;const [c]=A(a);if(c<P.w)mx[c]=Math.max(mx[c],measure(FX(String(v))))};
+  [sp.c,...sp.r].forEach((row,i)=>row.forEach((v,c)=>put(AD(c,i+1),v)));let cur="A1";
+  sp.st.forEach(s=>{if(s.go)cur=s.go;if(s.act)cur=s.act;if(s.v!==undefined&&(s.t!=null||s.enter))put(cur,s.v);if(s.fill){const g=RG(s.fill);let k=0;for(let r=g.r1;r<=g.r2;r++)for(let c=g.c1;c<=g.c2;c++)put(AD(c,r),s.fill&&s.v[k++])}
+    if(s.spill){const [c0,r0]=A(s.spill);s.v.forEach((row,i)=>row.forEach((v,j)=>put(AD(c0+j,r0+i),v)))}if(s.set)for(const a in s.set)put(a,s.set[a]);if(s.rows)s.rows.forEach((row,i)=>row.forEach((v,c)=>put(AD(c,i+2),v)));if(s.hdr)s.hdr.forEach((v,c)=>put(AD(c,1),v))});
+  P.cw=mx.map((m,c)=>{const k=String.fromCharCode(65+c);return sp.cw&&sp.cw[k]||Math.min(340,Math.max(96,Math.ceil(m)+20))})}
+function applyW(){const ths=xtab.querySelectorAll("thead th");ths[0].style.width="34px";P.cw.forEach((w,c)=>ths[c+1].style.width=w+"px");xtab.style.width=(34+P.cw.reduce((a,b)=>a+b,0))+"px"}
+function draw(){
+  let h="<thead><tr><th></th>"+Array.from({length:P.w},(_,c)=>`<th>${String.fromCharCode(65+c)}</th>`).join("")+"</tr></thead><tbody>";
+  for(let r=1;r<=P.n;r++)h+=`<tr id="xr-${r}"${r===1?' class="h"':""}><th>${r}</th>`+P.v[r-1].map((v,c)=>{const a=AD(c,r),t=P.fm[a]&&String(v)[0]==="="?v:v;return `<td id="x-${a}"${isN(v)?' class="n"':""}>${esc(FX(t))}</td>`}).join("")+"</tr>";
+  xtab.innerHTML=h+"</tbody>";xtab.className="";applyW();$("xc").hidden=true;$("xnote").hidden=true;
+}
+function tabsR(){const t=$("xtb");if(!P.tabs){t.hidden=true;return}t.hidden=false;const tc=P.tabc||{};t.innerHTML=P.tabs.map((n,i)=>`<span${i===P.tab?' class="on"':""}${tc[i]?` style="box-shadow:inset 0 -4px 0 ${tc[i]}"`:""}>${esc(n)}</span>`).join("")}
+function build(){
+  const sp=P.sp;P.w=sp.c.length;P.n=sp.n||Math.max(sp.r.length+3,7);
+  P.v=[];for(let r=1;r<=P.n;r++){const src=r===1?sp.c:(sp.r[r-2]||[]);P.v.push(Array.from({length:P.w},(_,c)=>src[c]||""))}
+  P.fm=Object.assign({},sp.f||{});P.edit=null;P.sel=null;P.hl=null;widths();draw();
+  if(sp.k)for(const rg in sp.k)eachC(rg,a=>TD(a)&&TD(a).classList.add(sp.k[rg]));
+  P.tabs=sp.tabs?sp.tabs.slice():null;P.tab=0;P.tabc={};tabsR();
+  xr.innerHTML='<span class="lbl">Главная · Вставка · Формулы · Данные · Вид</span>';
+  xs.style.display="none";xh.style.display="none";xd.hidden=true;xk.hidden=true;$("xdl").hidden=true;$("xnote").hidden=true;xn.textContent="A1";xt.textContent="";xg.scrollTo(0,0);
+}
+function eachC(rg,fn){const g=RG(rg);for(let r=g.r1;r<=g.r2;r++)for(let c=g.c1;c<=g.c2;c++)fn(AD(c,r))}
+function setV(a,v,flash){const [c,r]=A(a);if(r>P.n||c>=P.w)return;P.v[r-1][c]=v;const td=TD(a);if(!td)return;td.textContent=FX(String(v));td.classList.toggle("n",isN(v));if(flash){td.classList.remove("fl");void td.offsetWidth;td.classList.add("fl")}}
+function box(el,rg){if(!rg){el.style.display="none";return}const g=RG(rg),a=TD(AD(g.c1,g.r1)),b=TD(AD(g.c2,g.r2));if(!a||!b)return;const R=xg.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();el.style.display="block";el.style.left=(ra.left-R.left+xg.scrollLeft-1)+"px";el.style.top=(ra.top-R.top+xg.scrollTop-1)+"px";el.style.width=(rb.right-ra.left+1)+"px";el.style.height=(rb.bottom-ra.top+1)+"px";
+  const rr=a.offsetLeft;if(rr<xg.scrollLeft||rr+120>xg.scrollLeft+xg.clientWidth)xg.scrollTo({left:Math.max(0,rr-60),behavior:"smooth"})}
+function selR(rg){P.sel=rg;box(xs,rg);xn.textContent=rg.split(":")[0];}
+function goC(a){P.act=a;const td=TD(a);if(td){const top=td.offsetTop,vh=xg.clientHeight;if(top<xg.scrollTop+52||top+30>xg.scrollTop+vh)xg.scrollTo({top:Math.max(0,top-80),behavior:"smooth"})}selR(a);const [c,r]=A(a);xt.textContent=P.fm[a]?FX(P.fm[a]):P.v[r-1][c]}
+function prog(){const n=P.sp.st.length;$("pgi").style.width=(Math.min(P.i,n)/n*100)+"%";$("pst").textContent=`Шаг ${Math.min(P.i+1,n)} из ${n}`}
+async function step(s,my){
+  if(s.cap!=null)$("pcap").textContent=s.cap;
+  if(!s.dlg)$("xdl").hidden=true;
+  if(s.tabs){P.tabs=s.tabs.slice()}if(s.tab!=null){P.tab=s.tab;tabsR()}else if(s.tabs)tabsR();
+  if(s.clear){P.v=P.v.map(r=>r.map(()=>""));P.fm={};draw();xs.style.display="none"}
+  if(s.hdr)s.hdr.forEach((v,c)=>setV(AD(c,1),v,1));
+  if(s.uncls)xtab.querySelectorAll("td."+s.uncls).forEach(t=>t.classList.remove(s.uncls));
+  if(s.cw){for(const k in s.cw)P.cw[k.charCodeAt(0)-65]=s.cw[k];applyW()}
+  if(s.scroll!=null){xg.scrollTo({top:s.scroll,behavior:"smooth"});if(!await sleep(700,my))return}
+  if(s.freeze)xtab.classList.add("fz");
+  if(s.merge){const g=RG(s.merge),a=TD(AD(g.c1,g.r1));for(let c=g.c1+1;c<=g.c2;c++){const t=TD(AD(c,g.r1));t&&t.remove()}a.colSpan=g.c2-g.c1+1;a.classList.add("c","b")}
+  if(s.act){P.act=s.act;xn.textContent=s.act}
+  if(s.tabc){Object.assign(P.tabc,s.tabc);tabsR()}
+  if(s.bars)for(const a in s.bars){const td=TD(a);td.style.transition="background-size .9s";td.style.backgroundImage="linear-gradient(90deg,#63be7b,#a9dbb6)";td.style.backgroundRepeat="no-repeat";td.style.backgroundSize="0% 70%";td.style.backgroundPosition="left center";setTimeout(()=>td.style.backgroundSize=s.bars[a]+"% 70%",60)}
+  if(s.spark)for(const a in s.spark){const v=s.spark[a],mn=Math.min(...v),mx=Math.max(...v),W=90,H=18,pts=v.map((y,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-(y-mn)/((mx-mn)||1)*H+1).toFixed(1)}`).join(" ");TD(a).innerHTML=`<svg width="${W}" height="${H+2}" style="display:block"><polyline points="${pts}" fill="none" stroke="#2f6fdd" stroke-width="1.6"/></svg>`}
+  if(s.note){const td=TD(s.note.a),n=$("xnote"),R=xg.getBoundingClientRect(),rc=td.getBoundingClientRect();td.classList.add("nt");n.textContent=s.note.t;n.style.left=(rc.right-R.left+xg.scrollLeft+6)+"px";n.style.top=(rc.top-R.top+xg.scrollTop)+"px";n.hidden=false}
+  if(s.nb){xn.textContent="";for(const ch of s.nb){xn.textContent+=ch;if(!await sleep(90,my))return}}
+  if(s.unmark)xtab.querySelectorAll("td.mk").forEach(t=>t.classList.remove("mk"));
+  if(s.menu){const parts=s.menu.split(" → ");xr.innerHTML=parts.map(p=>`<b>${esc(p)}</b>`).join("<i>›</i>");const bs=[...xr.querySelectorAll("b")];for(const b of bs){b.classList.add("on");if(!await sleep(550,my))return}}
+  if(s.rows){s.rows.forEach((row,i)=>row.forEach((v,c)=>setV(AD(c,i+2),v,1)));for(let r=s.rows.length+2;r<=P.n;r++)for(let c=0;c<P.w;c++)setV(AD(c,r),"")}
+  if(s.go)goC(s.go);
+  if(s.sel)selR(s.sel);
+  if(s.arrows)for(let c=0;c<P.w;c++)if(P.v[0][c])TD(AD(c,1)).classList.add("fa");
+  if(s.hl){P.hl=s.hl;box(xh,s.hl)}
+  if(s.key){xk.textContent=s.key;xk.hidden=false;setTimeout(()=>{if(my===P.run)xk.hidden=true},1500)}
+  if(s.nl){P.edit=(P.edit||"")+"\n";xt.textContent=P.edit;TD(P.act).textContent=P.edit}
+  if(s.t!=null){const txt=s.tr&&loc==="ru"?s.tr:FX(s.t),td=TD(P.act);P.edit=s.add?(P.edit||""):"";for(const ch of txt){if(my!==P.run)return;P.edit+=ch;xt.textContent=P.edit;td.textContent=P.edit;td.classList.remove("n");if(!await sleep(txt.length>30?28:55,my))return}
+    if(s.v!==undefined){await sleep(250,my);commit(s.v)}}
+  if(s.fx){if(!await sleep(500,my))return;P.edit=FX(s.fx);xt.textContent=P.edit;TD(P.act).textContent=P.edit}
+  if(s.enter)commit(s.v);
+  if(s.fill){const g=RG(s.fill);selR(AD(g.c1,g.r1-1)+":"+AD(g.c2,g.r2));let k=0;for(let r=g.r1;r<=g.r2;r++)for(let c=g.c1;c<=g.c2;c++){if(!await sleep(170,my))return;setV(AD(c,r),s.v[k++]||"",1)}}
+  if(s.spill){const [c0,r0]=A(s.spill);s.v.forEach((row,i)=>row.forEach((v,j)=>{const a=AD(c0+j,r0+i);setV(a,v,1);TD(a)&&TD(a).classList.toggle("sp",v!=="")}));const last=s.v.filter(r=>r.some(v=>v)).length||1;selR(AD(c0,r0)+":"+AD(c0+s.v[0].length-1,r0+last-1))}
+  if(s.set)for(const a in s.set)setV(a,s.set[a],1);
+  if(s.mark)s.mark.forEach(a=>TD(a).classList.add("mk"));
+  if(s.cls)for(const rg in s.cls)eachC(rg,a=>TD(a)&&TD(a).classList.add(s.cls[rg]));
+  if(s.commitv!==undefined)commit(s.commitv);
+  if(s.chart){const c=$("xc"),R=xg.getBoundingClientRect(),col=TD(AD(Math.min(3,P.w-1),1)).getBoundingClientRect();const d=s.chart.d,mx=Math.max(...d.map(x=>x[1]));c.style.left=(col.left-R.left+xg.scrollLeft)+"px";c.style.top=(col.top-R.top+xg.scrollTop)+"px";c.style.width=Math.min(330,xg.scrollWidth-(col.left-R.left)-8)+"px";c.style.height="210px";
+    const ty=s.chart.type||"bar";let body="";
+    if(ty==="pie"){const tot=d.reduce((a,x)=>a+x[1],0),cols=["#4472c4","#ed7d31","#a5a5a5","#ffc000","#5b9bd5","#70ad47"];let acc=0;const seg=d.map((x,i)=>{const a0=acc/tot*360;acc+=x[1];return `${cols[i%6]} ${a0}deg ${acc/tot*360}deg`}).join(",");
+      body=`<div style="flex:1;display:flex;align-items:center;gap:14px;justify-content:center"><div style="width:130px;height:130px;border-radius:50%;background:conic-gradient(${seg})"></div><div style="font-size:11px;line-height:1.7">${d.map((x,i)=>`<div><span style="display:inline-block;width:9px;height:9px;background:${cols[i%6]};margin-right:5px"></span>${esc(x[0])} — ${Math.round(x[1]/tot*100)}%</div>`).join("")}</div></div>`}
+    else if(ty==="line"){const mn=Math.min(...d.map(x=>x[1]))*0.8,W=290,H=130,pts=d.map((x,i)=>[(i/(d.length-1))*(W-30)+15,H-(x[1]-mn)/(mx-mn)*(H-24)-4]);
+      body=`<svg viewBox="0 0 ${W} ${H+18}" style="flex:1;width:100%"><line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="#999"/><polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#4472c4" stroke-width="2.5" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1s" fill="freeze"/></polyline>${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#4472c4"/><text x="${p[0].toFixed(1)}" y="${(p[1]-8).toFixed(1)}" font-size="10" text-anchor="middle" fill="#444">${esc(d[i][1])}</text><text x="${p[0].toFixed(1)}" y="${H+14}" font-size="10" text-anchor="middle" fill="#444">${esc(d[i][0])}</text>`).join("")}</svg>`}
+    else body=`<div class="bars">${d.map(x=>`<div class="bar"><i data-h="${x[1]/mx*100}"><s>${esc(x[1])}</s></i></div>`).join("")}</div><div class="lb">${d.map(x=>`<span>${esc(x[0])}</span>`).join("")}</div>`;
+    c.innerHTML=`<div class="tt">${esc(s.chart.t)}</div>${body}`;c.hidden=false;setTimeout(()=>c.querySelectorAll("i").forEach(i=>i.style.height=i.dataset.h+"%"),60)}
+  if(s.dlg){const d=$("xdl");d.innerHTML=`<div class="tt">${esc(s.dlg.t)}</div>${s.dlg.o.map(o=>`<div class="op${s.dlg.p?"":" pl"}">${esc(o)}</div>`).join("")}<div class="bt"><span>OK</span><span>Отмена</span></div>`;if(!s.dlg.p)d.querySelectorAll(".op").forEach(o=>o.style.paddingLeft="12px"),d.querySelectorAll(".op").forEach(o=>o.classList.add("np"));d.style.top=(xg.scrollTop+16)+"px";d.style.left=Math.max(10,(xg.clientWidth-300)/2+xg.scrollLeft)+"px";d.hidden=false;
+    if(s.dlg.p){if(!await sleep(900,my))return;const i=s.dlg.o.indexOf(s.dlg.p);if(i>=0)d.querySelectorAll(".op")[i].classList.add("on")}}
+  if(s.hide)s.hide.forEach(r=>{const tr=document.getElementById("xr-"+r);tr.style.opacity=".3";setTimeout(()=>{if(my===P.run)tr.classList.add("hd")},350)});
+  if(s.dd){const td=TD(s.dd),R=xg.getBoundingClientRect(),rc=td.getBoundingClientRect();xd.style.left=(rc.left-R.left+xg.scrollLeft)+"px";xd.style.top=(rc.bottom-R.top+xg.scrollTop)+"px";xd.innerHTML=s.o.map(o=>`<div>${s.keep?"☑ ":""}${esc(o)}</div>`).join("");xd.hidden=false;
+    if(!await sleep(800,my))return;const items=[...xd.children];if(s.keep)items.forEach((d,i)=>{if(s.o[i]!==s.p)d.textContent="☐ "+s.o[i]});items[s.o.indexOf(s.p)].classList.add("on");if(!await sleep(700,my))return;xd.hidden=true;if(!s.keep)setV(s.dd,s.p,1)}
+}
+function commit(v){const a=P.act;if(P.edit&&P.edit[0]==="=")P.fm[a]=P.edit;P.edit=null;setV(a,v,1);P.hl=null;xh.style.display="none";xt.textContent=P.fm[a]?FX(P.fm[a]):v}
+async function play(){const my=++P.run;P.paused=false;$("pp").textContent="❚❚ Пауза";
+  const st=P.sp.st;for(;P.i<st.length;P.i++){prog();await step(st[P.i],my);if(my!==P.run)return;if(!await sleep(st[P.i].w||1300,my))return}
+  P.i=st.length;prog();$("pst").textContent="Пример завершён";$("pp").textContent="▶ Смотреть ещё раз";P.paused=true;P.done=true}
+function restart(){P.run++;P.i=0;P.done=false;build();setTimeout(play,350)}
+function openDemo(id){const x=D[id];if(!x||!x.demo)return;P.sp=x.demo;P.last=document.activeElement;$("plt").textContent=x.t;$("pcap").textContent="";$("pl").hidden=false;document.body.style.overflow="hidden";$("plx").focus();restart()}
+function closeDemo(){P.run++;$("pl").hidden=true;document.body.style.overflow="";if(P.last)P.last.focus()}
+$("plx").addEventListener("click",closeDemo);
+$("pl").addEventListener("click",e=>{if(e.target===$("pl"))closeDemo()});
+$("prs").addEventListener("click",restart);
+$("pp").addEventListener("click",()=>{if(P.done){restart();return}P.paused=!P.paused;$("pp").textContent=P.paused?"▶ Продолжить":"❚❚ Пауза"});
+document.addEventListener("keydown",e=>{if($("pl").hidden)return;if(e.key==="Escape")closeDemo();else if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();$("pp").click()}});
+addEventListener("resize",()=>{if(!$("pl").hidden){if(P.sel)box(xs,P.sel);if(P.hl)box(xh,P.hl)}});
+list.addEventListener("click",e=>{const b=e.target.closest(".dm");if(b)openDemo(+b.dataset.id)});
+
+let sample=null,ctl=null;
+(async()=>{try{if(window.claude&&typeof claude.use==="function"){sample=await claude.use("sample");if(sample){$("aib").hidden=false;render()}}}catch(e){}})();
+const aio=$("aio");
+async function askAI(){
+  const qv=q.value.trim();if(!sample)return;
+  if(qv.length<3){q.focus();return}
+  if(ctl)ctl.abort();ctl=new AbortController();
+  aio.innerHTML=`<div class="ai"><h3>Ответ помощника</h3><p class="wait">Разбираю задачу…</p></div>`;
+  const cat_=D.map(x=>x.id+": "+x.t).join("\n");
+  const prompt=`Ты помощник по Microsoft Excel для обычных офисных сотрудников. Пользователь описал задачу своими словами:\n"""${qv}"""\n\nОтветь по-русски, просто и понятно. Формулы пиши для русской версии Excel (русские названия функций, разделитель аргументов ";"). Если в задаче не хватает деталей (какие столбцы), сделай разумное предположение и прямо назови его в summary.\nКаталог статей сайта (id: название):\n${cat_}\n\nВерни только JSON без пояснений: {"summary":"1-2 предложения: что нужно сделать и каким способом","steps":["шаг 1","шаг 2"],"formula":"одна главная формула или пустая строка","ids":[до 3 id подходящих статей из каталога]}`;
+  try{
+    let v;
+    if(typeof sample.json==="function")v=await sample.json(prompt,{signal:ctl.signal,modelTier:"default"});
+    else{const r=await sample(prompt,{signal:ctl.signal,modelTier:"default"});v=JSON.parse((r.text.match(/\{[\s\S]*\}/)||["{}"])[0])}
+    showAI(v||{});
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    const c=e&&e.code;
+    if(c==="not_granted"){sample=null;$("aib").hidden=true;aio.innerHTML="";render();return}
+    aio.innerHTML=`<div class="ai"><h3>Ответ помощника</h3><p class="wait">${c==="rate_limited"?"Слишком много запросов. Попробуйте через минуту.":"Не удалось получить ответ. Посмотрите подходящие статьи ниже или попробуйте ещё раз."}</p></div>`;
+  }
+}
+function showAI(v){
+  const steps=Array.isArray(v.steps)?v.steps.slice(0,8):[];
+  const ids=Array.isArray(v.ids)?v.ids.map(Number).filter(i=>D[i]).slice(0,3):[];
+  const f=typeof v.formula==="string"?v.formula.trim():"";
+  aio.innerHTML=`<div class="ai"><h3>Ответ помощника</h3>${v.summary?`<p>${esc(v.summary)}</p>`:""}${steps.length?`<ol>${steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}${f?`<div class="fm"><code>${esc(f)}</code><button class="cp" data-f="${esc(f)}">Копировать</button></div>`:""}${ids.length?`<div class="rel"><span class="wait" style="font-size:14px">Подробнее:</span>${ids.map(i=>`<button data-t="${esc(D[i].t)}">${esc(D[i].t)}</button>`).join("")}</div>`:""}<p class="wait" style="font-size:13px;margin:10px 0 0">Ответ составлен ИИ — проверьте формулу на своих данных.</p></div>`;
+}
+$("aib").addEventListener("click",askAI);
+q.addEventListener("keydown",e=>{if(e.key==="Enter"&&sample&&words(q.value).length>=3){e.preventDefault();askAI()}});
+aio.addEventListener("click",async e=>{const r=e.target.closest(".rel button");if(r){q.value=r.dataset.t;cat="all";render();return}const b=e.target.closest(".cp");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.f);toast("Формула скопирована")}catch(err){toast("Выделите формулу и нажмите Ctrl + C")}});
+q.addEventListener("input",()=>{if(!q.value.trim()){aio.innerHTML=""}});
+render();
+}
+</script>
+</body>
+</html>
